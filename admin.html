@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Admin Dashboard — Bayaddrr</title>
+    <link rel="icon" href="images/Logo_en.jpg" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+    <link rel="stylesheet" href="css/style.css" />
+    <style>
+        /* Enhanced dashboard styling */
+        body { 
+            background:#f8fafc; 
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .container { max-width:1400px; }
+        .card { 
+            background:white; 
+            border-radius:12px; 
+            padding:24px; 
+            box-shadow:0 4px 12px rgba(2,6,23,.05);
+            transition: all 0.3s ease;
+        }
+        .card:hover {
+            box-shadow:0 8px 24px rgba(2,6,23,.08);
+        }
+        .section-list, .categories, .details { 
+            background:white; 
+            border-radius:12px; 
+            padding:20px; 
+            box-shadow:0 4px 12px rgba(2,6,23,.05);
+        }
+        .section-list { max-height:75vh; overflow:auto; }
+        .categories { max-height:75vh; overflow:auto; }
+        .details { max-height:75vh; overflow:auto; }
+        .input-field, .textarea-field, .select-field { 
+            border:1px solid #e2e8f0; 
+            padding:12px 16px; 
+            border-radius:8px; 
+            width:100%;
+            font-size:15px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        .input-field:focus, .textarea-field:focus, .select-field:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        .sidebar-item {
+            transition: all 0.2s ease;
+        }
+        .sidebar-item:hover {
+            background-color: #f1f5f9;
+        }
+        .sidebar-item.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+        .btn {
+            transition: all 0.2s ease;
+        }
+        .btn:hover {
+            transform: translateY(-1px);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .table-container {
+            overflow-x: auto;
+        }
+        .data-table {
+            min-width: 100%;
+        }
+        .data-table th {
+            background-color: #f9fafb;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .data-table td {
+            border-bottom: 1px solid #f3f4f6;
+        }
+        .data-table tr:hover {
+            background-color: #f9fafb;
+        }
+        .form-container {
+            background-color: #f9fafb;
+            border-radius: 8px;
+            padding: 20px;
+        }
+        .image-preview {
+            max-width: 200px;
+            max-height: 200px;
+            object-fit: contain;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+        }
+        .image-upload-area {
+            border: 2px dashed #d1d5db;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background-color: #f9fafb;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+        .image-upload-area:hover {
+            border-color: #4f46e5;
+            background-color: #f0f9ff;
+        }
+        .image-upload-area.dragover {
+            border-color: #4f46e5;
+            background-color: #eff6ff;
+        }
+        .image-picker-btn {
+            background-color: #4f46e5;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .image-picker-btn:hover {
+            background-color: #4338ca;
+        }
+        .image-picker-input {
+            display: none;
+        }
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .error-message {
+            background-color: #fee;
+            color: #b91c1c;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #b91c1c;
+        }
+        .success-message {
+            background-color: #dcfce7;
+            color: #15803d;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            border-left: 4px solid #15803d;
+        }
+    </style>
+</head>
+<body class="font-inter">
+    <header class="py-4 bg-white shadow-sm border-b border-gray-200">
+        <div class="container mx-auto px-4 flex items-center justify-between">
+            <a href="index.html" class="flex items-center gap-3">
+                <img src="images/Logo_en.jpg" class="w-12 h-12 object-contain" alt="logo" />
+                <span class="text-xl font-bold text-gray-800">Bayaddrr — Admin</span>
+            </a>
+            <div class="flex items-center gap-3">
+                <button id="save-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                    <i class="fas fa-save"></i> Save Changes
+                </button>
+                <button id="change-pass-btn" class="btn border border-gray-300 hover:bg-gray-50 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                    <i class="fas fa-key"></i> Change Password
+                </button>
+                <button id="logout-btn" class="btn border border-gray-300 hover:bg-gray-50 px-5 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex">
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-white h-[calc(100vh-73px)] sticky top-[73px] shadow-md">
+            <div class="p-5">
+                <h2 class="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-4">Content Management</h2>
+                <nav class="space-y-1" id="admin-nav">
+                    <button data-view="sections" class="sidebar-item active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left">
+                        <i class="fas fa-folder w-5"></i>
+                        <span>Sections</span>
+                    </button>
+                    <button data-view="categories" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left">
+                        <i class="fas fa-tags w-5"></i>
+                        <span>Categories</span>
+                    </button>
+                    <button data-view="products" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left">
+                        <i class="fas fa-box w-5"></i>
+                        <span>Products</span>
+                    </button>
+                    <button data-view="services" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left">
+                        <i class="fas fa-concierge-bell w-5"></i>
+                        <span>Services</span>
+                    </button>
+                    <button data-view="company" class="sidebar-item w-full flex items-center gap-3 px-4 py-3 rounded-lg text-left">
+                        <i class="fas fa-building w-5"></i>
+                        <span>Company</span>
+                    </button>
+                </nav>
+                
+                <div class="mt-8 p-4 bg-blue-50 rounded-lg">
+                    <h3 class="text-sm font-medium text-blue-800 mb-1">Pro Tip</h3>
+                    <p class="text-xs text-blue-600">Click on any item to view and edit its details.</p>
+                </div>
+            </div>
+        </aside>
+
+        <main class="flex-1 container mx-auto px-4 py-8">
+            <div id="admin-ui">
+                <!-- Sections View -->
+                <div id="view-sections" class="space-y-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Sections Management</h1>
+                            <p class="text-gray-600 mt-1">Manage all product sections in your store</p>
+                        </div>
+                        <button id="add-section-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Add New Section
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3">Section Name</th>
+                                        <th class="px-4 py-3">Description</th>
+                                        <th class="px-4 py-3">Categories</th>
+                                        <th class="px-4 py-3">Products</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sections-table-body">
+                                    <!-- Sections will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Section Form (hidden by default) -->
+                    <div id="section-form-container" class="card hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-900" id="section-form-title">Add New Section</h2>
+                            <button id="cancel-section-form" class="btn border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium">
+                                <i class="fas fa-times mr-1"></i> Cancel
+                            </button>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (EN)</label>
+                                    <input id="section-title-en" class="input-field" placeholder="Section title in English" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (AR)</label>
+                                    <input id="section-title-ar" class="input-field" placeholder="Section title in Arabic" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (EN)</label>
+                                    <textarea id="section-desc-en" class="textarea-field h-24" placeholder="Section description in English"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (AR)</label>
+                                    <textarea id="section-desc-ar" class="textarea-field h-24" placeholder="Section description in Arabic"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Section Image</label>
+                                    <div class="image-upload-area" id="section-image-upload">
+                                        <div id="section-image-preview" class="hidden mb-3">
+                                            <img id="section-preview-img" src="" alt="Section preview" class="image-preview mx-auto" />
+                                        </div>
+                                        <div id="section-upload-placeholder" class="upload-placeholder">
+                                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                            <p class="text-sm text-gray-600 mb-3">Drag & drop an image here or click to browse</p>
+                                            <label for="section-image-input" class="image-picker-btn">
+                                                <i class="fas fa-upload"></i> Choose Image
+                                            </label>
+                                            <input type="file" id="section-image-input" class="image-picker-input" accept="image/*" />
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="section-image-data" />
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button id="save-section-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                                    <i class="fas fa-save mr-1"></i> Save Section
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Categories View -->
+                <div id="view-categories" class="hidden space-y-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Categories Management</h1>
+                            <p class="text-gray-600 mt-1">Manage all product categories in your store</p>
+                        </div>
+                        <button id="add-category-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Add New Category
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3">Category Name</th>
+                                        <th class="px-4 py-3">Section</th>
+                                        <th class="px-4 py-3">Description</th>
+                                        <th class="px-4 py-3">Products</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="categories-table-body">
+                                    <!-- Categories will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Category Form (hidden by default) -->
+                    <div id="category-form-container" class="card hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-900" id="category-form-title">Add New Category</h2>
+                            <button id="cancel-category-form" class="btn border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium">
+                                <i class="fas fa-times mr-1"></i> Cancel
+                            </button>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (EN)</label>
+                                    <input id="category-title-en" class="input-field" placeholder="Category title in English" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (AR)</label>
+                                    <input id="category-title-ar" class="input-field" placeholder="Category title in Arabic" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>
+                                    <select id="category-section" class="select-field">
+                                        <option value="">Select a section</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Category Image</label>
+                                    <div class="image-upload-area" id="category-image-upload">
+                                        <div id="category-image-preview" class="hidden mb-3">
+                                            <img id="category-preview-img" src="" alt="Category preview" class="image-preview mx-auto" />
+                                        </div>
+                                        <div id="category-upload-placeholder" class="upload-placeholder">
+                                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                            <p class="text-sm text-gray-600 mb-3">Drag & drop an image here or click to browse</p>
+                                            <label for="category-image-input" class="image-picker-btn">
+                                                <i class="fas fa-upload"></i> Choose Image
+                                            </label>
+                                            <input type="file" id="category-image-input" class="image-picker-input" accept="image/*" />
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="category-image-data" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (EN)</label>
+                                    <textarea id="category-desc-en" class="textarea-field h-24" placeholder="Category description in English"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (AR)</label>
+                                    <textarea id="category-desc-ar" class="textarea-field h-24" placeholder="Category description in Arabic"></textarea>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button id="save-category-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                                    <i class="fas fa-save mr-1"></i> Save Category
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Products View -->
+                <div id="view-products" class="hidden space-y-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Products Management</h1>
+                            <p class="text-gray-600 mt-1">Manage all products in your store</p>
+                        </div>
+                        <button id="add-product-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Add New Product
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3">Product Name</th>
+                                        <th class="px-4 py-3">Category</th>
+                                        <th class="px-4 py-3">Section</th>
+                                        <th class="px-4 py-3">Image</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="products-table-body">
+                                    <!-- Products will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Product Form (hidden by default) -->
+                    <div id="product-form-container" class="card hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-900" id="product-form-title">Add New Product</h2>
+                            <button id="cancel-product-form" class="btn border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium">
+                                <i class="fas fa-times mr-1"></i> Cancel
+                            </button>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (EN)</label>
+                                    <input id="product-title-en" class="input-field" placeholder="Product title in English" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (AR)</label>
+                                    <input id="product-title-ar" class="input-field" placeholder="Product title in Arabic" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Section</label>
+                                    <select id="product-section" class="select-field">
+                                        <option value="">Select a section</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Category</label>
+                                    <select id="product-category" class="select-field">
+                                        <option value="">Select a category</option>
+                                    </select>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Product Image</label>
+                                    <div class="image-upload-area" id="product-image-upload">
+                                        <div id="product-image-preview" class="hidden mb-3">
+                                            <img id="product-preview-img" src="" alt="Product preview" class="image-preview mx-auto" />
+                                        </div>
+                                        <div id="product-upload-placeholder" class="upload-placeholder">
+                                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                            <p class="text-sm text-gray-600 mb-3">Drag & drop an image here or click to browse</p>
+                                            <label for="product-image-input" class="image-picker-btn">
+                                                <i class="fas fa-upload"></i> Choose Image
+                                            </label>
+                                            <input type="file" id="product-image-input" class="image-picker-input" accept="image/*" />
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="product-image-data" />
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button id="save-product-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                                    <i class="fas fa-save mr-1"></i> Save Product
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Services View -->
+                <div id="view-services" class="hidden space-y-6">
+                    <div class="flex justify-between items-center mb-6">
+                        <div>
+                            <h1 class="text-2xl font-bold text-gray-900">Services Management</h1>
+                            <p class="text-gray-600 mt-1">Manage all services offered by your company</p>
+                        </div>
+                        <button id="add-service-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-medium flex items-center gap-2">
+                            <i class="fas fa-plus"></i> Add New Service
+                        </button>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="table-container">
+                            <table class="data-table w-full">
+                                <thead>
+                                    <tr>
+                                        <th class="px-4 py-3">Service Name</th>
+                                        <th class="px-4 py-3">Description</th>
+                                        <th class="px-4 py-3">Image</th>
+                                        <th class="px-4 py-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="services-table-body">
+                                    <!-- Services will be inserted here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Service Form (hidden by default) -->
+                    <div id="service-form-container" class="card hidden">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-900" id="service-form-title">Add New Service</h2>
+                            <button id="cancel-service-form" class="btn border border-gray-300 hover:bg-gray-50 px-4 py-2 rounded-lg font-medium">
+                                <i class="fas fa-times mr-1"></i> Cancel
+                            </button>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (EN)</label>
+                                    <input id="service-title-en" class="input-field" placeholder="Service title in English" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Title (AR)</label>
+                                    <input id="service-title-ar" class="input-field" placeholder="Service title in Arabic" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (EN)</label>
+                                    <textarea id="service-desc-en" class="textarea-field h-24" placeholder="Service description in English"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Description (AR)</label>
+                                    <textarea id="service-desc-ar" class="textarea-field h-24" placeholder="Service description in Arabic"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Service Image</label>
+                                    <div class="image-upload-area" id="service-image-upload">
+                                        <div id="service-image-preview" class="hidden mb-3">
+                                            <img id="service-preview-img" src="" alt="Service preview" class="image-preview mx-auto" />
+                                        </div>
+                                        <div id="service-upload-placeholder" class="upload-placeholder">
+                                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                                            <p class="text-sm text-gray-600 mb-3">Drag & drop an image here or click to browse</p>
+                                            <label for="service-image-input" class="image-picker-btn">
+                                                <i class="fas fa-upload"></i> Choose Image
+                                            </label>
+                                            <input type="file" id="service-image-input" class="image-picker-input" accept="image/*" />
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="service-image-data" />
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button id="save-service-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                                    <i class="fas fa-save mr-1"></i> Save Service
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company View -->
+                <div id="view-company" class="hidden space-y-6">
+                    <div class="mb-6">
+                        <h1 class="text-2xl font-bold text-gray-900">Company Management</h1>
+                        <p class="text-gray-600 mt-1">Manage company information and settings</p>
+                    </div>
+                    
+                    <!-- Company Information Section -->
+                    <div class="card">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-gray-900">Company Information</h2>
+                        </div>
+                        
+                        <div class="form-container">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Company Name (EN)</label>
+                                    <input id="company-name-en" class="input-field" placeholder="Company name in English" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Company Name (AR)</label>
+                                    <input id="company-name-ar" class="input-field" placeholder="Company name in Arabic" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Summary (EN)</label>
+                                    <textarea id="company-about-en" class="textarea-field h-24" placeholder="About summary in English"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Summary (AR)</label>
+                                    <textarea id="company-about-ar" class="textarea-field h-24" placeholder="About summary in Arabic"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Paragraph 1 (EN)</label>
+                                    <textarea id="company-about-paragraph1-en" class="textarea-field h-32" placeholder="First about paragraph in English"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Paragraph 1 (AR)</label>
+                                    <textarea id="company-about-paragraph1-ar" class="textarea-field h-32" placeholder="First about paragraph in Arabic"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Paragraph 2 (EN)</label>
+                                    <textarea id="company-about-paragraph2-en" class="textarea-field h-32" placeholder="Second about paragraph in English"></textarea>
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">About Paragraph 2 (AR)</label>
+                                    <textarea id="company-about-paragraph2-ar" class="textarea-field h-32" placeholder="Second about paragraph in Arabic"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Contact Email</label>
+                                    <input id="company-email" class="input-field" placeholder="Contact email" />
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Contact Phone</label>
+                                    <input id="company-phone" class="input-field" placeholder="Contact phone" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Address (EN)</label>
+                                    <input id="company-address-en" class="input-field" placeholder="Address in English" />
+                                </div>
+                                <div class="md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Address (AR)</label>
+                                    <input id="company-address-ar" class="input-field" placeholder="Address in Arabic" />
+                                </div>
+                            </div>
+                            <div class="mt-6 flex justify-end gap-3">
+                                <button id="save-company-btn" class="btn bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-lg font-medium">
+                                    <i class="fas fa-save mr-1"></i> Save Company Info
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="scripts/admin-data.js"></script>
+    <script>
+        // API Service for database operations
+        const ApiService = {
+            // Base URL for API
+            baseUrl: 'https://admin.bayadder.com/api',
+            
+            // Generic request method with improved error handling
+            async request(endpoint, options = {}) {
+                const url = `${this.baseUrl}${endpoint}`;
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                // If the body is FormData, remove the Content-Type header
+                if (options.body && options.body instanceof FormData) {
+                    delete defaultOptions.headers['Content-Type'];
+                }
+                
+                const config = { ...defaultOptions, ...options };
+                
+                try {
+                    const response = await fetch(url, config);
+                    
+                    // Check if response is OK
+                    if (!response.ok) {
+                        let errorMessage = `HTTP error! status: ${response.status}`;
+                        try {
+                            const contentType = response.headers.get('content-type');
+                            if (contentType && contentType.includes('application/json')) {
+                                const errorData = await response.json();
+                                errorMessage = errorData.error || errorData.message || errorMessage;
+                            } else {
+                                const errorText = await response.text();
+                                // If it's HTML, extract a more meaningful error message if possible
+                                if (errorText.includes('<!DOCTYPE')) {
+                                    errorMessage = `Server error: ${response.status} ${response.statusText}`;
+                                } else {
+                                    errorMessage = errorText;
+                                }
+                            }
+                        } catch (e) {
+                            errorMessage = `Server error: ${response.status} ${response.statusText}`;
+                        }
+                        throw new Error(errorMessage);
+                    }
+                    
+                    // Parse JSON response
+                    return await response.json();
+                } catch (error) {
+                    console.error('API request failed:', error);
+                    throw error;
+                }
+            },
+            
+            // Sections API
+            async getSections() {
+                return this.request('/sections');
+            },
+            
+            async getSection(id) {
+                return this.request(`/sections/${id}`);
+            },
+            
+            async createSection(sectionData) {
+                const formData = new FormData();
+                formData.append('title_en', sectionData.title_en);
+                formData.append('title_ar', sectionData.title_ar);
+                formData.append('description_en', sectionData.description_en);
+                formData.append('description_ar', sectionData.description_ar);
+                
+                if (sectionData.image) {
+                    // If image is a file object (from input)
+                    if (sectionData.image instanceof File) {
+                        formData.append('image', sectionData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', sectionData.image);
+                    }
+                }
+                
+                return this.request('/sections', {
+                    method: 'POST',
+                    body: formData
+                });
+            },
+            
+            async updateSection(id, sectionData) {
+                const formData = new FormData();
+                formData.append('title_en', sectionData.title_en);
+                formData.append('title_ar', sectionData.title_ar);
+                formData.append('description_en', sectionData.description_en);
+                formData.append('description_ar', sectionData.description_ar);
+                
+                if (sectionData.image) {
+                    // If image is a file object (from input)
+                    if (sectionData.image instanceof File) {
+                        formData.append('image', sectionData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', sectionData.image);
+                    }
+                }
+                
+                return this.request(`/sections/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+            },
+            
+            async deleteSection(id) {
+                return this.request(`/sections/${id}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // Categories API
+            async getCategories() {
+                return this.request('/categories');
+            },
+            
+            async getCategory(id) {
+                return this.request(`/categories/${id}`);
+            },
+            
+            async createCategory(categoryData) {
+                const formData = new FormData();
+                formData.append('title_en', categoryData.title_en);
+                formData.append('title_ar', categoryData.title_ar);
+                formData.append('description_en', categoryData.description_en);
+                formData.append('description_ar', categoryData.description_ar);
+                formData.append('section_id', categoryData.section_id);
+                
+                if (categoryData.image) {
+                    // If image is a file object (from input)
+                    if (categoryData.image instanceof File) {
+                        formData.append('image', categoryData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', categoryData.image);
+                    }
+                }
+                
+                return this.request('/categories', {
+                    method: 'POST',
+                    body: formData
+                });
+            },
+            
+            async updateCategory(id, categoryData) {
+                const formData = new FormData();
+                formData.append('title_en', categoryData.title_en);
+                formData.append('title_ar', categoryData.title_ar);
+                formData.append('description_en', categoryData.description_en);
+                formData.append('description_ar', categoryData.description_ar);
+                formData.append('section_id', categoryData.section_id);
+                
+                if (categoryData.image) {
+                    // If image is a file object (from input)
+                    if (categoryData.image instanceof File) {
+                        formData.append('image', categoryData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', categoryData.image);
+                    }
+                }
+                
+                return this.request(`/categories/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+            },
+            
+            async deleteCategory(id) {
+                return this.request(`/categories/${id}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // Products API
+            async getProducts() {
+                return this.request('/products');
+            },
+            
+            async getProduct(id) {
+                return this.request(`/products/${id}`);
+            },
+            
+            async createProduct(productData) {
+                const formData = new FormData();
+                formData.append('title_en', productData.title_en);
+                formData.append('title_ar', productData.title_ar);
+                formData.append('category_id', productData.category_id);
+                
+                if (productData.image) {
+                    // If image is a file object (from input)
+                    if (productData.image instanceof File) {
+                        formData.append('image', productData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', productData.image);
+                    }
+                }
+                
+                return this.request('/products', {
+                    method: 'POST',
+                    body: formData
+                });
+            },
+            
+            async updateProduct(id, productData) {
+                const formData = new FormData();
+                formData.append('title_en', productData.title_en);
+                formData.append('title_ar', productData.title_ar);
+                formData.append('category_id', productData.category_id);
+                
+                if (productData.image) {
+                    // If image is a file object (from input)
+                    if (productData.image instanceof File) {
+                        formData.append('image', productData.image);
+                    } else {
+                        // If image is a URL string
+                        formData.append('image', productData.image);
+                    }
+                }
+                
+                return this.request(`/products/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+            },
+            
+            async deleteProduct(id) {
+                return this.request(`/products/${id}`, {
+                    method: 'DELETE'
+                });
+            },
+            
+            // Company API
+            async getCompany() {
+                return this.request('/company');
+            },
+            
+            async updateCompany(companyData) {
+                return this.request('/company', {
+                    method: 'PUT',
+                    body: JSON.stringify(companyData)
+                });
+            },
+            
+            // Services API
+            async getServices() {
+                return this.request('/services');
+            },
+            
+            async getService(id) {
+                return this.request(`/services/${id}`);
+            },
+            
+            async createService(serviceData) {
+                const formData = new FormData();
+                formData.append('title_en', serviceData.title_en);
+                formData.append('title_ar', serviceData.title_ar);
+                formData.append('description_en', serviceData.description_en);
+                formData.append('description_ar', serviceData.description_ar);
+                
+                if (serviceData.image) {
+                    if (serviceData.image instanceof File) {
+                        formData.append('image', serviceData.image);
+                    } else {
+                        formData.append('image', serviceData.image);
+                    }
+                }
+                
+                return this.request('/services', {
+                    method: 'POST',
+                    body: formData
+                });
+            },
+            
+            async updateService(id, serviceData) {
+                const formData = new FormData();
+                formData.append('title_en', serviceData.title_en);
+                formData.append('title_ar', serviceData.title_ar);
+                formData.append('description_en', serviceData.description_en);
+                formData.append('description_ar', serviceData.description_ar);
+                
+                if (serviceData.image) {
+                    if (serviceData.image instanceof File) {
+                        formData.append('image', serviceData.image);
+                    } else {
+                        formData.append('image', serviceData.image);
+                    }
+                }
+                
+                return this.request(`/services/${id}`, {
+                    method: 'PUT',
+                    body: formData
+                });
+            },
+            
+            async deleteService(id) {
+                return this.request(`/services/${id}`, {
+                    method: 'DELETE'
+                });
+            }
+        };
+
+        (function(){
+            const saveBtn = document.getElementById('save-btn');
+            const logoutBtn = document.getElementById('logout-btn');
+            const changePassBtn = document.getElementById('change-pass-btn');
+            const adminUI = document.getElementById('admin-ui');
+            const adminNav = document.getElementById('admin-nav');
+            
+            // View elements
+            const viewSections = document.getElementById('view-sections');
+            const viewCategories = document.getElementById('view-categories');
+            const viewProducts = document.getElementById('view-products');
+            const viewServices = document.getElementById('view-services');
+            const viewCompany = document.getElementById('view-company');
+            
+            // Section elements
+            const sectionsTableBody = document.getElementById('sections-table-body');
+            const addSectionBtn = document.getElementById('add-section-btn');
+            const sectionFormContainer = document.getElementById('section-form-container');
+            const sectionFormTitle = document.getElementById('section-form-title');
+            const cancelSectionForm = document.getElementById('cancel-section-form');
+            const saveSectionBtn = document.getElementById('save-section-btn');
+            const sectionTitleEn = document.getElementById('section-title-en');
+            const sectionTitleAr = document.getElementById('section-title-ar');
+            const sectionDescEn = document.getElementById('section-desc-en');
+            const sectionDescAr = document.getElementById('section-desc-ar');
+            const sectionImageInput = document.getElementById('section-image-input');
+            const sectionImageData = document.getElementById('section-image-data');
+            const sectionImagePreview = document.getElementById('section-image-preview');
+            const sectionPreviewImg = document.getElementById('section-preview-img');
+            const sectionUploadPlaceholder = document.getElementById('section-upload-placeholder');
+            
+            // Category elements
+            const categoriesTableBody = document.getElementById('categories-table-body');
+            const addCategoryBtn = document.getElementById('add-category-btn');
+            const categoryFormContainer = document.getElementById('category-form-container');
+            const categoryFormTitle = document.getElementById('category-form-title');
+            const cancelCategoryForm = document.getElementById('cancel-category-form');
+            const saveCategoryBtn = document.getElementById('save-category-btn');
+            const categoryTitleEn = document.getElementById('category-title-en');
+            const categoryTitleAr = document.getElementById('category-title-ar');
+            const categorySection = document.getElementById('category-section');
+            const categoryDescEn = document.getElementById('category-desc-en');
+            const categoryDescAr = document.getElementById('category-desc-ar');
+            const categoryImageInput = document.getElementById('category-image-input');
+            const categoryImageData = document.getElementById('category-image-data');
+            const categoryImagePreview = document.getElementById('category-image-preview');
+            const categoryPreviewImg = document.getElementById('category-preview-img');
+            const categoryUploadPlaceholder = document.getElementById('category-upload-placeholder');
+            
+            // Product elements
+            const productsTableBody = document.getElementById('products-table-body');
+            const addProductBtn = document.getElementById('add-product-btn');
+            const productFormContainer = document.getElementById('product-form-container');
+            const productFormTitle = document.getElementById('product-form-title');
+            const cancelProductForm = document.getElementById('cancel-product-form');
+            const saveProductBtn = document.getElementById('save-product-btn');
+            const productTitleEn = document.getElementById('product-title-en');
+            const productTitleAr = document.getElementById('product-title-ar');
+            const productSection = document.getElementById('product-section');
+            const productCategory = document.getElementById('product-category');
+            const productImageInput = document.getElementById('product-image-input');
+            const productImageData = document.getElementById('product-image-data');
+            const productImagePreview = document.getElementById('product-image-preview');
+            const productPreviewImg = document.getElementById('product-preview-img');
+            const productUploadPlaceholder = document.getElementById('product-upload-placeholder');
+            
+            // Service elements
+            const servicesTableBody = document.getElementById('services-table-body');
+            const addServiceBtn = document.getElementById('add-service-btn');
+            const serviceFormContainer = document.getElementById('service-form-container');
+            const serviceFormTitle = document.getElementById('service-form-title');
+            const cancelServiceForm = document.getElementById('cancel-service-form');
+            const saveServiceBtn = document.getElementById('save-service-btn');
+            const serviceTitleEn = document.getElementById('service-title-en');
+            const serviceTitleAr = document.getElementById('service-title-ar');
+            const serviceDescEn = document.getElementById('service-desc-en');
+            const serviceDescAr = document.getElementById('service-desc-ar');
+            const serviceImageInput = document.getElementById('service-image-input');
+            const serviceImageData = document.getElementById('service-image-data');
+            const serviceImagePreview = document.getElementById('service-image-preview');
+            const servicePreviewImg = document.getElementById('service-preview-img');
+            const serviceUploadPlaceholder = document.getElementById('service-upload-placeholder');
+            
+            // Company elements
+            const saveCompanyBtn = document.getElementById('save-company-btn');
+            
+            // State variables
+            let currentSectionId = null;
+            let currentCategoryId = null;
+            let currentProductId = null;
+            let currentServiceId = null;
+            let editingSection = null;
+            let editingCategory = null;
+            let editingProduct = null;
+            let editingService = null;
+            
+            // Check if user is logged in
+            if (!localStorage.getItem('isLoggedIn')) {
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            // --- simple view switcher ---
+            function showView(name){
+                [viewSections, viewCategories, viewProducts, viewServices, viewCompany].forEach(v=> v && v.classList.add('hidden'));
+                if(name==='sections') viewSections.classList.remove('hidden');
+                if(name==='categories') viewCategories.classList.remove('hidden');
+                if(name==='products') viewProducts.classList.remove('hidden');
+                if(name==='services') viewServices.classList.remove('hidden');
+                if(name==='company') viewCompany.classList.remove('hidden');
+                adminNav.querySelectorAll('button').forEach(b=>{
+                    if(b.dataset.view===name){ 
+                        b.classList.add('active'); 
+                    } else { 
+                        b.classList.remove('active'); 
+                    }
+                });
+            }
+
+            adminNav.addEventListener('click', (e)=>{
+                const btn = e.target.closest('button[data-view]'); if(!btn) return;
+                showView(btn.dataset.view);
+                if(btn.dataset.view==='sections') renderSections();
+                if(btn.dataset.view==='categories') renderCategories();
+                if(btn.dataset.view==='products') renderProducts();
+                if(btn.dataset.view==='services') renderServices();
+                if(btn.dataset.view==='company') renderCompany();
+            });
+
+            function escapeHtml(s){ if(s===null||s===undefined) return ''; return String(s).replace(/[&<>"']/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+            // --- Image handling functions ---
+            function setupImageUpload(inputId, previewId, previewImgId, dataInputId, placeholderId) {
+                const input = document.getElementById(inputId);
+                const preview = document.getElementById(previewId);
+                const previewImg = document.getElementById(previewImgId);
+                const dataInput = document.getElementById(dataInputId);
+                const placeholder = document.getElementById(placeholderId);
+                
+                // File input change event
+                input.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        dataInput.value = ''; // Clear any existing data
+                        const reader = new FileReader();
+                        reader.onload = function(event) {
+                            previewImg.src = event.target.result;
+                            preview.classList.remove('hidden');
+                            if (placeholder) placeholder.classList.add('hidden');
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+                
+                // Drag and drop events
+                const uploadArea = input.closest('.image-upload-area');
+                if (uploadArea) {
+                    uploadArea.addEventListener('dragover', function(e) {
+                        e.preventDefault();
+                        uploadArea.classList.add('dragover');
+                    });
+                    
+                    uploadArea.addEventListener('dragleave', function(e) {
+                        e.preventDefault();
+                        uploadArea.classList.remove('dragover');
+                    });
+                    
+                    uploadArea.addEventListener('drop', function(e) {
+                        e.preventDefault();
+                        uploadArea.classList.remove('dragover');
+                        
+                        const files = e.dataTransfer.files;
+                        if (files.length > 0) {
+                            const file = files[0];
+                            if (file.type.match('image.*')) {
+                                input.files = files;
+                                dataInput.value = ''; // Clear any existing data
+                                const reader = new FileReader();
+                                reader.onload = function(event) {
+                                    previewImg.src = event.target.result;
+                                    preview.classList.remove('hidden');
+                                    if (placeholder) placeholder.classList.add('hidden');
+                                };
+                                reader.readAsDataURL(file);
+                            }
+                        }
+                    });
+                }
+            }
+            
+            function clearImagePreview(previewId, placeholderId, inputId, dataInputId) {
+                const preview = document.getElementById(previewId);
+                const placeholder = document.getElementById(placeholderId);
+                const input = document.getElementById(inputId);
+                const dataInput = document.getElementById(dataInputId);
+                
+                preview.classList.add('hidden');
+                if (placeholder) placeholder.classList.remove('hidden');
+                input.value = '';
+                dataInput.value = '';
+            }
+            
+            function setImagePreview(previewId, placeholderId, previewImgId, imageUrl) {
+                const preview = document.getElementById(previewId);
+                const placeholder = document.getElementById(placeholderId);
+                const previewImg = document.getElementById(previewImgId);
+                
+                if (imageUrl) {
+                    previewImg.src = imageUrl;
+                    preview.classList.remove('hidden');
+                    if (placeholder) placeholder.classList.add('hidden');
+                } else {
+                    preview.classList.add('hidden');
+                    if (placeholder) placeholder.classList.remove('hidden');
+                }
+            }
+
+            // --- Sections Management ---
+            async function renderSections() {
+                try {
+                    // Show loading state
+                    sectionsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center">
+                                <div class="loading-spinner"></div>
+                                <p class="text-gray-500 mt-2">Loading sections...</p>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Fetch all data in parallel
+                    const [sections, categories, products] = await Promise.all([
+                        ApiService.getSections(),
+                        ApiService.getCategories(),
+                        ApiService.getProducts()
+                    ]);
+                    
+                    sectionsTableBody.innerHTML = '';
+                    
+                    if (sections && sections.length > 0) {
+                        sections.forEach(section => {
+                            // Filter categories for this section
+                            const sectionCategories = categories.filter(cat => cat.section_id == section.id);
+                            
+                            // Filter products for all categories in this section
+                            const sectionProductIds = sectionCategories.map(cat => cat.id);
+                            const sectionProducts = products.filter(prod => sectionProductIds.includes(prod.category_id));
+                            
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-gray-900">${escapeHtml(section.title_en || section.title_ar || '')}</div>
+                                    <div class="text-xs text-gray-500">ID: ${escapeHtml(section.id)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml((section.description_en || section.description_ar || '').substring(0, 80))}${(section.description_en || section.description_ar || '').length > 80 ? '...' : ''}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="px-2 py-1 bg-blue-100 text-blue-800 rounded-full text-xs font-medium">${sectionCategories.length} Categories</span>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">${sectionProducts.length} Products</span>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button class="edit-section text-sm text-indigo-600 hover:text-indigo-800 font-medium" data-id="${escapeHtml(section.id)}">
+                                            <i class="fas fa-edit mr-1"></i> Edit
+                                        </button>
+                                        <button class="delete-section text-sm text-red-600 hover:text-red-800 font-medium" data-id="${escapeHtml(section.id)}">
+                                            <i class="fas fa-trash-alt mr-1"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            `;
+                            
+                            sectionsTableBody.appendChild(tr);
+                        });
+                    } else {
+                        sectionsTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                    <i class="fas fa-folder-open text-3xl mb-2"></i>
+                                    <p>No sections found. Add your first section to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Add event listeners
+                    document.querySelectorAll('.edit-section').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const sectionId = e.currentTarget.dataset.id;
+                            editSection(sectionId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-section').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const sectionId = e.currentTarget.dataset.id;
+                            deleteSection(sectionId);
+                        });
+                    });
+                } catch (error) {
+                    console.error('Error rendering sections:', error);
+                    sectionsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-red-500">
+                                <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                                <p>Error loading sections. Please try again.</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            function showSectionForm() {
+                sectionFormContainer.classList.remove('hidden');
+                sectionsTableBody.parentElement.parentElement.classList.add('hidden');
+                
+                // Setup image upload
+                setupImageUpload(
+                    'section-image-input', 
+                    'section-image-preview', 
+                    'section-preview-img', 
+                    'section-image-data', 
+                    'section-upload-placeholder'
+                );
+            }
+            
+            function hideSectionForm() {
+                sectionFormContainer.classList.add('hidden');
+                sectionsTableBody.parentElement.parentElement.classList.remove('hidden');
+                clearSectionForm();
+            }
+            
+            function clearSectionForm() {
+                sectionTitleEn.value = '';
+                sectionTitleAr.value = '';
+                sectionDescEn.value = '';
+                sectionDescAr.value = '';
+                clearImagePreview(
+                    'section-image-preview', 
+                    'section-upload-placeholder', 
+                    'section-image-input', 
+                    'section-image-data'
+                );
+                editingSection = null;
+            }
+            
+            async function editSection(sectionId) {
+                try {
+                    const section = await ApiService.getSection(sectionId);
+                    if (!section) return;
+                    
+                    editingSection = section;
+                    sectionFormTitle.textContent = 'Edit Section';
+                    
+                    // Clear form first
+                    clearSectionForm();
+                    
+                    // Populate form fields with existing data
+                    sectionTitleEn.value = section.title_en || '';
+                    sectionTitleAr.value = section.title_ar || '';
+                    sectionDescEn.value = section.description_en || '';
+                    sectionDescAr.value = section.description_ar || '';
+                    
+                    // Set image preview if available
+                    if (section.image) {
+                        setImagePreview(
+                            'section-image-preview', 
+                            'section-upload-placeholder', 
+                            'section-preview-img', 
+                            section.image
+                        );
+                        sectionImageData.value = section.image;
+                    } else {
+                        clearImagePreview(
+                            'section-image-preview', 
+                            'section-upload-placeholder', 
+                            'section-image-input', 
+                            'section-image-data'
+                        );
+                    }
+                    
+                    // Show the form
+                    showSectionForm();
+                } catch (error) {
+                    console.error('Error editing section:', error);
+                    alert('Error loading section data. Please try again.');
+                }
+            }
+            
+            async function deleteSection(sectionId) {
+                try {
+                    if (!confirm('Are you sure you want to delete this section? This will also delete all categories and products in this section.')) return;
+                    
+                    await ApiService.deleteSection(sectionId);
+                    renderSections();
+                } catch (error) {
+                    console.error('Error deleting section:', error);
+                    alert(error.message || 'Error deleting section. Please try again.');
+                }
+            }
+            
+            async function saveSection() {
+                try {
+                    const titleEn = sectionTitleEn.value.trim();
+                    const titleAr = sectionTitleAr.value.trim();
+                    const descEn = sectionDescEn.value.trim();
+                    const descAr = sectionDescAr.value.trim();
+                    const imageFile = sectionImageInput.files[0];
+                    
+                    if (!titleEn && !titleAr) {
+                        alert('Section title is required (English or Arabic)');
+                        return;
+                    }
+                    
+                    const sectionData = {
+                        title_en: titleEn,
+                        title_ar: titleAr,
+                        description_en: descEn,
+                        description_ar: descAr
+                    };
+                    
+                    // Add image if available
+                    if (imageFile) {
+                        sectionData.image = imageFile;
+                    } else if (sectionImageData.value) {
+                        // If there's an existing image URL, keep it
+                        sectionData.image = sectionImageData.value;
+                    }
+                    
+                    if (editingSection) {
+                        // Update existing section
+                        await ApiService.updateSection(editingSection.id, sectionData);
+                    } else {
+                        // Create new section
+                        await ApiService.createSection(sectionData);
+                    }
+                    
+                    hideSectionForm();
+                    renderSections();
+                } catch (error) {
+                    console.error('Error saving section:', error);
+                    alert(error.message || 'Error saving section. Please try again.');
+                }
+            }
+            
+            // --- Categories Management ---
+            async function renderCategories() {
+                try {
+                    // Show loading state
+                    categoriesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center">
+                                <div class="loading-spinner"></div>
+                                <p class="text-gray-500 mt-2">Loading categories...</p>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Fetch all data in parallel
+                    const [categories, sections, products] = await Promise.all([
+                        ApiService.getCategories(),
+                        ApiService.getSections(),
+                        ApiService.getProducts()
+                    ]);
+                    
+                    categoriesTableBody.innerHTML = '';
+                    
+                    if (categories && categories.length > 0) {
+                        categories.forEach(category => {
+                            // Get section name for this category
+                            const section = sections.find(s => s.id == category.section_id);
+                            const sectionTitle = section ? (section.title_en || section.title_ar || '') : 'Unknown';
+                            
+                            // Get products for this category
+                            const categoryProducts = products.filter(prod => prod.category_id == category.id);
+                            
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-gray-900">${escapeHtml(category.title_en || category.title_ar || '')}</div>
+                                    <div class="text-xs text-gray-500">ID: ${escapeHtml(category.id)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml(sectionTitle)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml((category.description_en || category.description_ar || '').substring(0, 80))}${(category.description_en || category.description_ar || '').length > 80 ? '...' : ''}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <span class="px-2 py-1 bg-purple-100 text-purple-800 rounded-full text-xs font-medium">${categoryProducts.length} Products</span>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button class="edit-category text-sm text-indigo-600 hover:text-indigo-800 font-medium" data-id="${escapeHtml(category.id)}">
+                                            <i class="fas fa-edit mr-1"></i> Edit
+                                        </button>
+                                        <button class="delete-category text-sm text-red-600 hover:text-red-800 font-medium" data-id="${escapeHtml(category.id)}">
+                                            <i class="fas fa-trash-alt mr-1"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            `;
+                            
+                            categoriesTableBody.appendChild(tr);
+                        });
+                    } else {
+                        categoriesTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                    <i class="fas fa-tags text-3xl mb-2"></i>
+                                    <p>No categories found. Add your first category to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Add event listeners
+                    document.querySelectorAll('.edit-category').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const categoryId = e.currentTarget.dataset.id;
+                            editCategory(categoryId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-category').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const categoryId = e.currentTarget.dataset.id;
+                            deleteCategory(categoryId);
+                        });
+                    });
+                } catch (error) {
+                    console.error('Error rendering categories:', error);
+                    categoriesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-red-500">
+                                <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                                <p>Error loading categories. Please try again.</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            async function showCategoryForm() {
+                categoryFormContainer.classList.remove('hidden');
+                categoriesTableBody.parentElement.parentElement.classList.add('hidden');
+                
+                // Clear form first
+                clearCategoryForm();
+                
+                // Populate section dropdown
+                try {
+                    const sections = await ApiService.getSections();
+                    categorySection.innerHTML = '<option value="">Select a section</option>';
+                    
+                    if (sections) {
+                        sections.forEach(section => {
+                            const option = document.createElement('option');
+                            option.value = section.id;
+                            option.textContent = section.title_en || section.title_ar || '';
+                            categorySection.appendChild(option);
+                        });
+                    }
+                } catch (error) {
+                    console.error('Error loading sections:', error);
+                    categorySection.innerHTML = '<option value="">Error loading sections</option>';
+                }
+                
+                // Setup image upload
+                setupImageUpload(
+                    'category-image-input', 
+                    'category-image-preview', 
+                    'category-preview-img', 
+                    'category-image-data', 
+                    'category-upload-placeholder'
+                );
+            }
+            
+            function hideCategoryForm() {
+                categoryFormContainer.classList.add('hidden');
+                categoriesTableBody.parentElement.parentElement.classList.remove('hidden');
+                clearCategoryForm();
+            }
+            
+            function clearCategoryForm() {
+                categoryTitleEn.value = '';
+                categoryTitleAr.value = '';
+                categorySection.value = '';
+                categoryDescEn.value = '';
+                categoryDescAr.value = '';
+                clearImagePreview(
+                    'category-image-preview', 
+                    'category-upload-placeholder', 
+                    'category-image-input', 
+                    'category-image-data'
+                );
+                editingCategory = null;
+            }
+            
+            async function editCategory(categoryId) {
+                try {
+                    const category = await ApiService.getCategory(categoryId);
+                    if (!category) return;
+                    
+                    editingCategory = category;
+                    categoryFormTitle.textContent = 'Edit Category';
+                    
+                    // Show the form first (this will clear the form and populate the dropdown)
+                    await showCategoryForm();
+                    
+                    // Now populate the form fields with existing data
+                    categoryTitleEn.value = category.title_en || '';
+                    categoryTitleAr.value = category.title_ar || '';
+                    categoryDescEn.value = category.description_en || '';
+                    categoryDescAr.value = category.description_ar || '';
+                    
+                    // Set the section dropdown value after it's been populated
+                    categorySection.value = category.section_id;
+                    
+                    // Set image preview if available
+                    if (category.image) {
+                        setImagePreview(
+                            'category-image-preview', 
+                            'category-upload-placeholder', 
+                            'category-preview-img', 
+                            category.image
+                        );
+                        categoryImageData.value = category.image;
+                    } else {
+                        clearImagePreview(
+                            'category-image-preview', 
+                            'category-upload-placeholder', 
+                            'category-image-input', 
+                            'category-image-data'
+                        );
+                    }
+                } catch (error) {
+                    console.error('Error editing category:', error);
+                    alert('Error loading category data. Please try again.');
+                }
+            }
+            
+            async function deleteCategory(categoryId) {
+                try {
+                    if (!confirm('Are you sure you want to delete this category? This will also delete all products in this category.')) return;
+                    
+                    await ApiService.deleteCategory(categoryId);
+                    renderCategories();
+                } catch (error) {
+                    console.error('Error deleting category:', error);
+                    alert(error.message || 'Error deleting category. Please try again.');
+                }
+            }
+            
+            async function saveCategory() {
+                try {
+                    const titleEn = categoryTitleEn.value.trim();
+                    const titleAr = categoryTitleAr.value.trim();
+                    const sectionId = categorySection.value;
+                    const descEn = categoryDescEn.value.trim();
+                    const descAr = categoryDescAr.value.trim();
+                    const imageFile = categoryImageInput.files[0];
+                    
+                    if (!titleEn && !titleAr) {
+                        alert('Category title is required (English or Arabic)');
+                        return;
+                    }
+                    
+                    if (!sectionId) {
+                        alert('Please select a section');
+                        return;
+                    }
+                    
+                    const categoryData = {
+                        title_en: titleEn,
+                        title_ar: titleAr,
+                        description_en: descEn,
+                        description_ar: descAr,
+                        section_id: sectionId
+                    };
+                    
+                    // Add image if available
+                    if (imageFile) {
+                        categoryData.image = imageFile;
+                    } else if (categoryImageData.value) {
+                        // If there's an existing image URL, keep it
+                        categoryData.image = categoryImageData.value;
+                    }
+                    
+                    if (editingCategory) {
+                        // Update existing category
+                        await ApiService.updateCategory(editingCategory.id, categoryData);
+                    } else {
+                        // Create new category
+                        await ApiService.createCategory(categoryData);
+                    }
+                    
+                    hideCategoryForm();
+                    renderCategories();
+                } catch (error) {
+                    console.error('Error saving category:', error);
+                    alert(error.message || 'Error saving category. Please try again.');
+                }
+            }
+            
+            // --- Products Management ---
+            async function renderProducts() {
+                try {
+                    // Show loading state
+                    productsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center">
+                                <div class="loading-spinner"></div>
+                                <p class="text-gray-500 mt-2">Loading products...</p>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    // Fetch all data in parallel
+                    const [products, categories, sections] = await Promise.all([
+                        ApiService.getProducts(),
+                        ApiService.getCategories(),
+                        ApiService.getSections()
+                    ]);
+                    
+                    productsTableBody.innerHTML = '';
+                    
+                    if (products && products.length > 0) {
+                        products.forEach(product => {
+                            // Get category and section for this product
+                            const category = categories.find(c => c.id == product.category_id);
+                            const categoryTitle = category ? (category.title_en || category.title_ar || '') : 'Unknown';
+                            
+                            const section = category ? sections.find(s => s.id == category.section_id) : null;
+                            const sectionTitle = section ? (section.title_en || section.title_ar || '') : 'Unknown';
+                            
+                            const tr = document.createElement('tr');
+                            
+                            // Determine image source
+                            const imageSrc = product.image || 'https://via.placeholder.com/40';
+                            
+                            tr.innerHTML = `
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-gray-900">${escapeHtml(product.title_en || product.title_ar || '')}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml(categoryTitle)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml(sectionTitle)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center">
+                                        <img src="${escapeHtml(imageSrc)}" class="w-10 h-10 object-cover rounded-lg border border-gray-200" alt="Product" onerror="this.src='https://via.placeholder.com/40'"/>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button class="edit-product text-sm text-indigo-600 hover:text-indigo-800 font-medium" data-id="${escapeHtml(product.id)}">
+                                            <i class="fas fa-edit mr-1"></i> Edit
+                                        </button>
+                                        <button class="delete-product text-sm text-red-600 hover:text-red-800 font-medium" data-id="${escapeHtml(product.id)}">
+                                            <i class="fas fa-trash-alt mr-1"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            `;
+                            
+                            productsTableBody.appendChild(tr);
+                        });
+                    } else {
+                        productsTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="5" class="px-4 py-8 text-center text-gray-500">
+                                    <i class="fas fa-box-open text-3xl mb-2"></i>
+                                    <p>No products found. Add your first product to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                    
+                    // Add event listeners
+                    document.querySelectorAll('.edit-product').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const productId = e.currentTarget.dataset.id;
+                            editProduct(productId);
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-product').forEach(btn => {
+                        btn.addEventListener('click', (e) => {
+                            const productId = e.currentTarget.dataset.id;
+                            deleteProduct(productId);
+                        });
+                    });
+                } catch (error) {
+                    console.error('Error rendering products:', error);
+                    productsTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="5" class="px-4 py-8 text-center text-red-500">
+                                <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                                <p>Error loading products. Please try again.</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            async function showProductForm() {
+                productFormContainer.classList.remove('hidden');
+                productsTableBody.parentElement.parentElement.classList.add('hidden');
+                
+                // Clear form first
+                clearProductForm();
+                
+                // Populate section dropdown
+                try {
+                    const sections = await ApiService.getSections();
+                    productSection.innerHTML = '<option value="">Select a section</option>';
+                    
+                    if (sections) {
+                        sections.forEach(section => {
+                            const option = document.createElement('option');
+                            option.value = section.id;
+                            option.textContent = section.title_en || section.title_ar || '';
+                            productSection.appendChild(option);
+                        });
+                    }
+                    
+                    // Initially disable category dropdown until section is selected
+                    productCategory.innerHTML = '<option value="">Select a category</option>';
+                    productCategory.disabled = true;
+                } catch (error) {
+                    console.error('Error loading sections:', error);
+                    productSection.innerHTML = '<option value="">Error loading sections</option>';
+                }
+                
+                // Setup image upload
+                setupImageUpload(
+                    'product-image-input', 
+                    'product-image-preview', 
+                    'product-preview-img', 
+                    'product-image-data', 
+                    'product-upload-placeholder'
+                );
+            }
+            
+            function hideProductForm() {
+                productFormContainer.classList.add('hidden');
+                productsTableBody.parentElement.parentElement.classList.remove('hidden');
+                clearProductForm();
+            }
+            
+            function clearProductForm() {
+                productTitleEn.value = '';
+                productTitleAr.value = '';
+                productSection.value = '';
+                productCategory.value = '';
+                productCategory.disabled = true;
+                clearImagePreview(
+                    'product-image-preview', 
+                    'product-upload-placeholder', 
+                    'product-image-input', 
+                    'product-image-data'
+                );
+                editingProduct = null;
+            }
+            
+            async function editProduct(productId) {
+                try {
+                    const product = await ApiService.getProduct(productId);
+                    if (!product) return;
+                    
+                    editingProduct = product;
+                    productFormTitle.textContent = 'Edit Product';
+                    
+                    // Show the form first (this will clear the form and populate the dropdowns)
+                    await showProductForm();
+                    
+                    // Now populate the form fields with existing data
+                    productTitleEn.value = product.title_en || '';
+                    productTitleAr.value = product.title_ar || '';
+                    
+                    // Get category for this product
+                    const categories = await ApiService.getCategories();
+                    const category = categories.find(c => c.id == product.category_id);
+                    
+                    if (category) {
+                        // Set section dropdown to the category's section
+                        productSection.value = category.section_id;
+                        
+                        // Populate and set category dropdown
+                        await updateCategoryDropdown(category.section_id);
+                        
+                        // Set the category dropdown to the product's category
+                        productCategory.value = product.category_id;
+                        productCategory.disabled = false;
+                    }
+                    
+                    // Set image preview if available
+                    if (product.image) {
+                        setImagePreview(
+                            'product-image-preview', 
+                            'product-upload-placeholder', 
+                            'product-preview-img', 
+                            product.image
+                        );
+                        productImageData.value = product.image;
+                    } else {
+                        clearImagePreview(
+                            'product-image-preview', 
+                            'product-upload-placeholder', 
+                            'product-image-input', 
+                            'product-image-data'
+                        );
+                    }
+                } catch (error) {
+                    console.error('Error editing product:', error);
+                    alert('Error loading product data. Please try again.');
+                }
+            }
+            
+            async function deleteProduct(productId) {
+                try {
+                    if (!confirm('Are you sure you want to delete this product?')) return;
+                    
+                    await ApiService.deleteProduct(productId);
+                    renderProducts();
+                } catch (error) {
+                    console.error('Error deleting product:', error);
+                    alert(error.message || 'Error deleting product. Please try again.');
+                }
+            }
+            
+            async function updateCategoryDropdown(sectionId) {
+                try {
+                    const categories = await ApiService.getCategories();
+                    productCategory.innerHTML = '<option value="">Select a category</option>';
+                    
+                    if (sectionId) {
+                        const sectionCategories = categories.filter(cat => cat.section_id == sectionId);
+                        
+                        if (sectionCategories) {
+                            sectionCategories.forEach(category => {
+                                const option = document.createElement('option');
+                                option.value = category.id;
+                                option.textContent = category.title_en || category.title_ar || '';
+                                productCategory.appendChild(option);
+                            });
+                        }
+                    }
+                    
+                    productCategory.disabled = !sectionId;
+                } catch (error) {
+                    console.error('Error updating category dropdown:', error);
+                    productCategory.innerHTML = '<option value="">Error loading categories</option>';
+                    productCategory.disabled = true;
+                }
+            }
+            
+            async function saveProduct() {
+                try {
+                    const titleEn = productTitleEn.value.trim();
+                    const titleAr = productTitleAr.value.trim();
+                    const sectionId = productSection.value;
+                    const categoryId = productCategory.value;
+                    const imageFile = productImageInput.files[0];
+                    
+                    if (!titleEn && !titleAr) {
+                        alert('Product title is required (English or Arabic)');
+                        return;
+                    }
+                    
+                    if (!sectionId) {
+                        alert('Please select a section');
+                        return;
+                    }
+                    
+                    if (!categoryId) {
+                        alert('Please select a category');
+                        return;
+                    }
+                    
+                    const productData = {
+                        title_en: titleEn,
+                        title_ar: titleAr,
+                        category_id: categoryId
+                    };
+                    
+                    // Add image if available
+                    if (imageFile) {
+                        productData.image = imageFile;
+                    } else if (productImageData.value) {
+                        // If there's an existing image URL, keep it
+                        productData.image = productImageData.value;
+                    }
+                    
+                    if (editingProduct) {
+                        // Update existing product
+                        await ApiService.updateProduct(editingProduct.id, productData);
+                    } else {
+                        // Create new product
+                        await ApiService.createProduct(productData);
+                    }
+                    
+                    hideProductForm();
+                    renderProducts();
+                } catch (error) {
+                    console.error('Error saving product:', error);
+                    alert(error.message || 'Error saving product. Please try again.');
+                }
+            }
+            
+            // --- Services Management ---
+            async function renderServices() {
+                try {
+                    // Show loading state
+                    servicesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="px-4 py-8 text-center">
+                                <div class="loading-spinner"></div>
+                                <p class="text-gray-500 mt-2">Loading services...</p>
+                            </td>
+                        </tr>
+                    `;
+                    
+                    const services = await ApiService.getServices();
+                    servicesTableBody.innerHTML = '';
+                    
+                    if (services && services.length > 0) {
+                        services.forEach(service => {
+                            const tr = document.createElement('tr');
+                            tr.innerHTML = `
+                                <td class="px-4 py-3">
+                                    <div class="font-medium text-gray-900">${escapeHtml(service.title_en || service.title_ar || '')}</div>
+                                    <div class="text-xs text-gray-500">ID: ${escapeHtml(service.id)}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="text-sm text-gray-600">${escapeHtml((service.description_en || service.description_ar || '').substring(0, 80))}${(service.description_en || service.description_ar || '').length > 80 ? '...' : ''}</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center">
+                                        <img src="${escapeHtml(service.image || 'https://via.placeholder.com/40')}" class="w-10 h-10 object-cover rounded-lg border border-gray-200" alt="Service" onerror="this.src='https://via.placeholder.com/40'"/>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3 text-right">
+                                    <div class="flex justify-end gap-2">
+                                        <button class="edit-service text-sm text-indigo-600 hover:text-indigo-800 font-medium" data-id="${escapeHtml(service.id)}">
+                                            <i class="fas fa-edit mr-1"></i> Edit
+                                        </button>
+                                        <button class="delete-service text-sm text-red-600 hover:text-red-800 font-medium" data-id="${escapeHtml(service.id)}">
+                                            <i class="fas fa-trash-alt mr-1"></i> Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            `;
+                            servicesTableBody.appendChild(tr);
+                        });
+                        
+                        // Add event listeners
+                        document.querySelectorAll('.edit-service').forEach(btn => {
+                            btn.addEventListener('click', (e) => {
+                                const serviceId = e.currentTarget.dataset.id;
+                                editService(serviceId);
+                            });
+                        });
+                        
+                        document.querySelectorAll('.delete-service').forEach(btn => {
+                            btn.addEventListener('click', (e) => {
+                                const serviceId = e.currentTarget.dataset.id;
+                                deleteService(serviceId);
+                            });
+                        });
+                    } else {
+                        servicesTableBody.innerHTML = `
+                            <tr>
+                                <td colspan="4" class="px-4 py-8 text-center text-gray-500">
+                                    <i class="fas fa-concierge-bell text-3xl mb-2"></i>
+                                    <p>No services found. Add your first service to get started.</p>
+                                </td>
+                            </tr>
+                        `;
+                    }
+                } catch (error) {
+                    console.error('Error rendering services:', error);
+                    servicesTableBody.innerHTML = `
+                        <tr>
+                            <td colspan="4" class="px-4 py-8 text-center text-red-500">
+                                <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                                <p>Error loading services. Please try again.</p>
+                            </td>
+                        </tr>
+                    `;
+                }
+            }
+            
+            function showServiceForm() {
+                serviceFormContainer.classList.remove('hidden');
+                servicesTableBody.parentElement.parentElement.classList.add('hidden');
+                
+                // Clear form first
+                clearServiceForm();
+                
+                // Setup image upload
+                setupImageUpload(
+                    'service-image-input', 
+                    'service-image-preview', 
+                    'service-preview-img', 
+                    'service-image-data', 
+                    'service-upload-placeholder'
+                );
+            }
+            
+            function hideServiceForm() {
+                serviceFormContainer.classList.add('hidden');
+                servicesTableBody.parentElement.parentElement.classList.remove('hidden');
+                clearServiceForm();
+            }
+            
+            function clearServiceForm() {
+                serviceTitleEn.value = '';
+                serviceTitleAr.value = '';
+                serviceDescEn.value = '';
+                serviceDescAr.value = '';
+                clearImagePreview(
+                    'service-image-preview', 
+                    'service-upload-placeholder', 
+                    'service-image-input', 
+                    'service-image-data'
+                );
+                editingService = null;
+            }
+            
+            async function editService(serviceId) {
+                try {
+                    const service = await ApiService.getService(serviceId);
+                    if (!service) return;
+                    
+                    editingService = service;
+                    serviceFormTitle.textContent = 'Edit Service';
+                    
+                    // Show the form first (this will clear the form)
+                    await showServiceForm();
+                    
+                    // Now populate the form fields with existing data
+                    serviceTitleEn.value = service.title_en || '';
+                    serviceTitleAr.value = service.title_ar || '';
+                    serviceDescEn.value = service.description_en || '';
+                    serviceDescAr.value = service.description_ar || '';
+                    
+                    // Set image preview if available
+                    if (service.image) {
+                        setImagePreview(
+                            'service-image-preview', 
+                            'service-upload-placeholder', 
+                            'service-preview-img', 
+                            service.image
+                        );
+                        serviceImageData.value = service.image;
+                    } else {
+                        clearImagePreview(
+                            'service-image-preview', 
+                            'service-upload-placeholder', 
+                            'service-image-input', 
+                            'service-image-data'
+                        );
+                    }
+                } catch (error) {
+                    console.error('Error editing service:', error);
+                    alert('Error loading service data. Please try again.');
+                }
+            }
+            
+            async function deleteService(serviceId) {
+                try {
+                    if (!confirm('Are you sure you want to delete this service?')) return;
+                    
+                    await ApiService.deleteService(serviceId);
+                    renderServices();
+                } catch (error) {
+                    console.error('Error deleting service:', error);
+                    alert(error.message || 'Error deleting service. Please try again.');
+                }
+            }
+            
+            async function saveService() {
+                try {
+                    const titleEn = serviceTitleEn.value.trim();
+                    const titleAr = serviceTitleAr.value.trim();
+                    const descEn = serviceDescEn.value.trim();
+                    const descAr = serviceDescAr.value.trim();
+                    const imageFile = serviceImageInput.files[0];
+                    
+                    if (!titleEn && !titleAr) {
+                        alert('Service title is required (English or Arabic)');
+                        return;
+                    }
+                    
+                    const serviceData = {
+                        title_en: titleEn,
+                        title_ar: titleAr,
+                        description_en: descEn,
+                        description_ar: descAr
+                    };
+                    
+                    // Add image if available
+                    if (imageFile) {
+                        serviceData.image = imageFile;
+                    } else if (serviceImageData.value) {
+                        // If there's an existing image URL, keep it
+                        serviceData.image = serviceImageData.value;
+                    }
+                    
+                    if (editingService) {
+                        // Update existing service
+                        await ApiService.updateService(editingService.id, serviceData);
+                    } else {
+                        // Create new service
+                        await ApiService.createService(serviceData);
+                    }
+                    
+                    hideServiceForm();
+                    renderServices();
+                } catch (error) {
+                    console.error('Error saving service:', error);
+                    alert(error.message || 'Error saving service. Please try again.');
+                }
+            }
+            
+            // --- Company Management ---
+            async function renderCompany() {
+                try {
+                    const company = await ApiService.getCompany();
+                    if (company) {
+                        // Populate form fields with existing data
+                        document.getElementById('company-name-en').value = company.name_en || '';
+                        document.getElementById('company-name-ar').value = company.name_ar || '';
+                        document.getElementById('company-about-en').value = company.about_en || '';
+                        document.getElementById('company-about-ar').value = company.about_ar || '';
+                        document.getElementById('company-about-paragraph1-en').value = company.about_paragraph1_en || '';
+                        document.getElementById('company-about-paragraph1-ar').value = company.about_paragraph1_ar || '';
+                        document.getElementById('company-about-paragraph2-en').value = company.about_paragraph2_en || '';
+                        document.getElementById('company-about-paragraph2-ar').value = company.about_paragraph2_ar || '';
+                        document.getElementById('company-email').value = company.email || '';
+                        document.getElementById('company-phone').value = company.phone || '';
+                        document.getElementById('company-address-en').value = company.address_en || '';
+                        document.getElementById('company-address-ar').value = company.address_ar || '';
+                    }
+                } catch (error) {
+                    console.error('Error loading company data:', error);
+                    alert('Error loading company data. Please try again.');
+                }
+            }
+            
+            async function saveCompany() {
+                try {
+                    const companyData = {
+                        name_en: document.getElementById('company-name-en').value.trim(),
+                        name_ar: document.getElementById('company-name-ar').value.trim(),
+                        about_en: document.getElementById('company-about-en').value.trim(),
+                        about_ar: document.getElementById('company-about-ar').value.trim(),
+                        about_paragraph1_en: document.getElementById('company-about-paragraph1-en').value.trim(),
+                        about_paragraph1_ar: document.getElementById('company-about-paragraph1-ar').value.trim(),
+                        about_paragraph2_en: document.getElementById('company-about-paragraph2-en').value.trim(),
+                        about_paragraph2_ar: document.getElementById('company-about-paragraph2-ar').value.trim(),
+                        email: document.getElementById('company-email').value.trim(),
+                        phone: document.getElementById('company-phone').value.trim(),
+                        address_en: document.getElementById('company-address-en').value.trim(),
+                        address_ar: document.getElementById('company-address-ar').value.trim()
+                    };
+                    
+                    await ApiService.updateCompany(companyData);
+                    alert('Company information saved successfully!');
+                } catch (error) {
+                    console.error('Error saving company data:', error);
+                    alert(error.message || 'Error saving company data. Please try again.');
+                }
+            }
+            
+            // --- Event Listeners ---
+            // Section form event listeners
+            addSectionBtn.addEventListener('click', () => {
+                sectionFormTitle.textContent = 'Add New Section';
+                showSectionForm();
+            });
+            
+            cancelSectionForm.addEventListener('click', hideSectionForm);
+            saveSectionBtn.addEventListener('click', saveSection);
+            
+            // Category form event listeners
+            addCategoryBtn.addEventListener('click', () => {
+                categoryFormTitle.textContent = 'Add New Category';
+                showCategoryForm();
+            });
+            
+            cancelCategoryForm.addEventListener('click', hideCategoryForm);
+            saveCategoryBtn.addEventListener('click', saveCategory);
+            
+            // Product form event listeners
+            addProductBtn.addEventListener('click', () => {
+                productFormTitle.textContent = 'Add New Product';
+                showProductForm();
+            });
+            
+            cancelProductForm.addEventListener('click', hideProductForm);
+            saveProductBtn.addEventListener('click', saveProduct);
+            
+            // Section dropdown change event for product form
+            productSection.addEventListener('change', (e) => {
+                updateCategoryDropdown(e.target.value);
+            });
+            
+            // Service form event listeners
+            addServiceBtn.addEventListener('click', () => {
+                serviceFormTitle.textContent = 'Add New Service';
+                showServiceForm();
+            });
+            
+            cancelServiceForm.addEventListener('click', hideServiceForm);
+            saveServiceBtn.addEventListener('click', saveService);
+            
+            // Company form event listeners
+            saveCompanyBtn.addEventListener('click', saveCompany);
+            
+            // save / logout handlers
+            saveBtn.addEventListener('click', () => { 
+                alert('All changes saved successfully!'); 
+            });
+            
+            logoutBtn.addEventListener('click', () => { 
+                if(confirm('Are you sure you want to logout?')){ 
+                    localStorage.removeItem('isLoggedIn'); 
+                    window.location.href = 'index.html'; 
+                }
+            });
+
+            // change password flow
+            changePassBtn.addEventListener('click', async () => {
+                const username = prompt('Enter your username');
+                if (!username) return;
+                
+                const currentPassword = prompt('Enter current password');
+                if (currentPassword === null) return;
+                
+                const newPassword = prompt('Enter new password');
+                if (newPassword === null || newPassword.length === 0) {
+                    alert('Password not changed');
+                    return;
+                }
+                
+                try {
+                    const response = await fetch('https://admin.bayadder.com/api/change-password', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({ username, currentPassword, newPassword }),
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok) {
+                        alert('Password changed successfully');
+                    } else {
+                        alert(data.error || 'Failed to change password');
+                    }
+                } catch (error) {
+                    console.error('Change password error:', error);
+                    alert('Server error. Please try again.');
+                }
+            });
+
+            async function init() { 
+                renderSections(); 
+                showView('sections');
+            }
+            
+            // Initialize the page
+            init();
+        })();
+    </script>
+ </body>
+</html>

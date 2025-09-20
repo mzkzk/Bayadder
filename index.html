@@ -1,0 +1,745 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <!-- Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bayaddrr - Agricultural Solutions</title>
+    <link rel="icon" type="image/jpg" href="images/Logo_en.jpg" data-i18n-href="company.favicon">
+
+    <!-- External Resources -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="font-inter">
+    <!-- Language Switcher -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="language-switcher" class="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md flex items-center gap-2 hover:bg-white transition-colors">
+            <span class="current-lang">EN</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+        </button>
+        <div id="language-dropdown" class="hidden absolute right-0 mt-2 bg-white rounded-lg shadow-lg py-2 w-24">
+            <button class="lang-option w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors" data-lang="en">English</button>
+            <button class="lang-option w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors" data-lang="ar">العربية</button>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         Header & Navigation
+         ========================================================================== -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-40 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#" class="text-2xl font-bold text-primary flex items-center gap-2">
+                <img src="images/Logo_en.jpg" alt="Bayaddrr Logo" class="w-10 h-10 object-contain" data-i18n-src="company.logo" data-i18n-alt="company.name" />
+                <span class="company-name" data-i18n="company.name">Bayaddrr</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#home" class="nav-link" data-i18n="nav.home">Home</a>
+                <a href="#about-us" class="nav-link" data-i18n="nav.about">About Us</a>
+                <a href="#products" class="nav-link" data-i18n="nav.products">Products</a>
+                <a href="#services" class="nav-link" data-i18n="nav.services">Services</a>
+                <a href="#contact-us" class="nav-link" data-i18n="nav.contact">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-text-dark focus:outline-none" aria-label="Toggle Mobile Menu">
+                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+                <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="hidden w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+
+            <!-- Login Button -->
+            <button id="login-button" 
+                class="ml-4 hidden md:inline-block bg-primary text-white px-3 py-2 rounded-full text-sm hover:opacity-90 transition"
+                title="Login to Admin Dashboard">
+                Login
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-4 shadow-lg">
+            <div class="flex flex-col items-center gap-4">
+                <a href="#home" class="nav-link text-lg" data-i18n="nav.home">Home</a>
+                <a href="#about-us" class="nav-link text-lg" data-i18n="nav.about">About Us</a>
+                <a href="#products" class="nav-link text-lg" data-i18n="nav.products">Products</a>
+                <a href="#services" class="nav-link text-lg" data-i18n="nav.services">Services</a>
+                <a href="#contact-us" class="nav-link text-lg" data-i18n="nav.contact">Contact</a>
+                <button id="mobile-login-button" class="bg-primary text-white px-3 py-2 rounded-full text-sm hover:opacity-90 transition">
+                    Login
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-lg p-8 w-full max-w-md">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-text-dark">Admin Login</h3>
+                <button id="close-modal" class="text-gray-500 hover:text-gray-700">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="login-form">
+                <div class="mb-4">
+                    <label for="username" class="block text-text-dark font-medium mb-2">Username</label>
+                    <input type="text" id="username" name="username" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div class="mb-6">
+                    <label for="password" class="block text-text-dark font-medium mb-2">Password</label>
+                    <input type="password" id="password" name="password" required
+                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary">
+                </div>
+                <div id="login-error" class="mb-4 text-red-500 hidden"></div>
+                <button type="submit" class="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90 transition">
+                    Login
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ==========================================================================
+         Main Content
+         ========================================================================== -->
+    <main class="pt-20">
+        <!-- Hero Section -->
+        <section id="home" class="relative py-40 md:py-64">
+            <div class="absolute inset-0 bg-black/60"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <!-- <div class="max-w-3xl">
+                    <a href="#contact-us" class="primary-button" data-i18n="hero.cta">Get Started</a>
+                </div> -->
+            </div>
+        </section>
+
+        <!-- About Us Section -->
+        <section id="about-us" class="py-20 bg-gray">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="section-title" data-i18n="about.title">About Bayaddrr</h2>
+                    <p class="section-subtitle" data-i18n="about.subtitle">Leading the way in sustainable agriculture</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <img src="images/AboutUS.jpg" alt="About Us" class="rounded-lg shadow-md w-full h-full object-cover" />
+                    </div>
+                    <div>
+                        <p class="about-paragraph-1 text-text-light leading-relaxed text-lg">
+                            <!-- First paragraph will be loaded from backend -->
+                        </p>
+                        <p class="about-paragraph-2 text-text-light leading-relaxed text-lg mt-4">
+                            <!-- Second paragraph will be loaded from backend -->
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Products Section -->
+        <section id="products" class="py-20">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="section-title" data-i18n="products.title">Our Products</h2>
+                </div>
+                <!-- Dynamic products grid will be rendered here from the backend API -->
+                <div id="products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div class="text-center col-span-3 py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+                        <p class="text-text-light">Loading products...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Services Section -->
+        <section id="services" class="py-20 bg-gray">
+            <div class="container mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="section-title" data-i18n="services.title">Our Services</h2>
+                    <p class="section-subtitle" data-i18n="services.subtitle">Comprehensive agricultural solutions</p>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-8">
+                    <!-- Dynamic services will be rendered here from the backend API -->
+                    <div class="text-center col-span-3 py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+                        <p class="text-text-light">Loading services...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact Us Section -->
+        <section id="contact-us" class="py-20 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gray hero-pattern opacity-50"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="text-center mb-16" data-aos="fade-up">
+                    <h2 class="section-title" data-i18n="contact.title">Contact Us</h2>
+                    <p class="section-subtitle" data-i18n="contact.subtitle">Get in touch with our experts</p>
+                </div>
+                <div class="grid md:grid-cols-2 gap-12 max-w-6xl mx-auto">
+                    <!-- Contact Information -->
+                    <div class="contact-info bg-white rounded-2xl p-8 shadow-lg transform hover:scale-[1.02] transition-all duration-300" data-aos="fade-right">
+                        <h4 class="text-2xl font-semibold text-text-dark mb-8" data-i18n="contact.getInTouch">Get in Touch</h4>
+                        <div class="space-y-8">
+                            <div class="flex items-center gap-6 group">
+                                <div class="bg-primary/10 p-4 rounded-xl group-hover:bg-primary/20 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-primary">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10.5a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 10.5c0 7.142-7.5 11.25-7.5 11.25S4.5 17.642 4.5 10.5a7.5 7.5 0 1115 0z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h5 class="text-lg font-medium text-text-dark mb-1" data-i18n="contact.addressTitle">Our Location</h5>
+                                    <a href="https://www.google.com/maps?q=32.88748989983242,13.219590633372297" target="_blank" rel="noopener noreferrer" class="text-text-light hover:text-primary transition-colors" data-i18n="contact.address">Libya / Tripoli / Alnoufliyen</a>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 group">
+                                <div class="bg-primary/10 p-4 rounded-xl group-hover:bg-primary/20 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-primary">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h5 class="text-lg font-medium text-text-dark mb-1" data-i18n="contact.phoneTitle">Phone Number</h5>
+                                    <a href="https://wa.me/218910029409" target="_blank" rel="noopener noreferrer" class="text-text-light hover:text-primary transition-colors">+218 91-0029409</a>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-6 group">
+                                <div class="bg-primary/10 p-4 rounded-xl group-hover:bg-primary/20 transition-colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-8 h-8 text-primary">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" />
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h5 class="text-lg font-medium text-text-dark mb-1" data-i18n="contact.emailTitle">Email Address</h5>
+                                    <a href="mailto:info@albayadder.com" target="_blank" rel="noopener noreferrer" class="text-text-light hover:text-primary transition-colors" data-i18n="contact.email">info@bayadder.com</a>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Social Links -->
+                        <div class="mt-12">
+                            <h4 class="text-xl font-semibold text-text-dark mb-6" data-i18n="contact.followUs">Follow Us</h4>
+                            <div class="flex gap-4">
+                                <a href="https://www.facebook.com/hehabHwvbagsg" target="_blank" rel="noopener noreferrer" class="social-link bg-primary/10 p-4 rounded-xl hover:bg-primary/20 transition-all duration-300 hover:scale-110" aria-label="Facebook">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 16 16" class="w-6 h-6 text-primary">
+                                        <path d="M16 8.049c0-4.436-3.582-8.05-8-8.05C3.58 0-.002 3.614-.002 8.049c0 4.013 2.946 7.341 7.25 7.951v-5.625h-2.03v-2.326H7.25v-1.76c0-1.603.977-2.465 2.458-2.465h1.828v2.09h-1.828c-.992 0-1.194.48-1.194 1.18v1.44h2.074l-.27 2.326H9.25V16c4.304-.61 7.25-3.938 7.25-7.951z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" target="_blank" rel="noopener noreferrer" class="social-link bg-primary/10 p-4 rounded-xl hover:bg-primary/20 transition-all duration-300 hover:scale-110" aria-label="LinkedIn">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-6 h-6 text-primary">
+                                        <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
+                                    </svg>
+                                </a>
+                                <a href="#" target="_blank" rel="noopener noreferrer" class="social-link bg-primary/10 p-4 rounded-xl hover:bg-primary/20 transition-all duration-300 hover:scale-110" aria-label="Instagram">
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24" class="w-6 h-6 text-primary">
+                                        <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.281-.073-1.689-.073-4.948 0-3.259.014-3.668.072-4.948.2-4.354-2.618-6.78-6.98-6.98-1.281-.059-1.69-.073-4.948-.073zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.059 1.689.073 4.948.073 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                                    </svg>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Contact Form -->
+                    <form id="contact-form" class="bg-white rounded-2xl p-8 shadow-lg transform hover:scale-[1.02] transition-all duration-300" data-aos="fade-left">
+                        <h3 class="text-2xl font-semibold text-text-dark mb-8" data-i18n="contact.sendMessage">Send us a Message</h3>
+                        <div id="form-message" class="form-message hidden mb-6 p-4 rounded-lg"></div>
+                        <div class="grid md:grid-cols-2 gap-6">
+                            <div class="form-group">
+                                <label for="fullName" class="form-label block text-text-dark font-medium mb-2" data-i18n="contact.form.fullName">Full Name</label>
+                                <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required 
+                                    class="input-field w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300" />
+                            </div>
+                            <div class="form-group">
+                                <label for="email" class="form-label block text-text-dark font-medium mb-2" data-i18n="contact.form.email">Email</label>
+                                <input type="email" id="email" name="email" placeholder="Enter your email" required 
+                                    class="input-field w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300" />
+                            </div>
+                            <div class="form-group">
+                                <label for="company" class="form-label block text-text-dark font-medium mb-2" data-i18n="contact.form.company">Company Name</label>
+                                <input type="text" id="company" name="company" placeholder="Enter company name" required 
+                                    class="input-field w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300" />
+                            </div>
+                            <div class="form-group">
+                                <label for="phone" class="form-label block text-text-dark font-medium mb-2" data-i18n="contact.form.phone">Phone Number</label>
+                                <input type="tel" id="phone" name="phone" placeholder="Enter phone number" required 
+                                    class="input-field w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300" />
+                            </div>
+                        </div>
+                        <div class="mt-6">
+                            <label for="message" class="form-label block text-text-dark font-medium mb-2" data-i18n="contact.form.message">Message</label>
+                            <textarea id="message" name="message" placeholder="Enter your message" required rows="5" 
+                                class="textarea-field w-full px-4 py-3 rounded-lg border border-gray-200 focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all duration-300"></textarea>
+                        </div>
+                        <div class="mt-8">
+                            <button type="submit" class="primary-button w-full py-4 rounded-lg transform hover:scale-[1.02] transition-all duration-300" data-i18n="contact.form.submit">
+                                <span class="flex items-center justify-center gap-2">
+                                    <span>Send Message</span>
+                                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-5 h-5">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5" />
+                                    </svg>
+                                </span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================================================
+         Footer
+         ========================================================================== -->
+    <footer class="bg-dark py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-3 gap-8">
+                <div>
+                    <h4 class="text-xl font-semibold text-white mb-4">Bayaddrr</h4>
+                    <p class="text-white/70" data-i18n="footer.description">Leading the way in sustainable agriculture with innovative solutions for modern farming.</p>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-white mb-4" data-i18n="footer.quickLinks">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.home">Home</a></li>
+                        <li><a href="#about-us" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.about">About Us</a></li>
+                        <li><a href="#products" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.products">Products</a></li>
+                        <li><a href="#services" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.services">Services</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-xl font-semibold text-white mb-4" data-i18n="footer.contactInfo">Contact Info</h4>
+                    <ul class="space-y-2">
+                        <li class="text-white/70" data-i18n="contact.address">Libya / Tripoli / Alnoufliyen</li>
+                        <li><a href="tel:+218910029409" class="text-white/70 hover:text-white transition-colors">+218 91-0029409</a></li>
+                        <li><a href="mailto:info@albayadder.com" class="text-white/70 hover:text-white transition-colors">info@bayadder.com</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-12 pt-8 text-center text-white/70">
+                &copy; <span id="year"></span> Bayaddrr. <span data-i18n="footer.rights">All rights reserved.</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTop" class="fixed bottom-8 right-8 bg-primary text-white p-3 rounded-full shadow-lg hover:bg-primary/90 transition-all duration-300 opacity-0 invisible">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5 7.5 7.5 7.5" />
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="scripts/translations.js"></script>
+    <script src="scripts/script.js"></script>
+    <script>
+        // API Service for database operations
+        const ApiService = {
+            // Base URL for API
+            baseUrl: 'https://admin.bayadder.com/api',
+            
+            // Generic request method
+            async request(endpoint, options = {}) {
+                const url = `${this.baseUrl}${endpoint}`;
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                const config = { ...defaultOptions, ...options };
+                
+                try {
+                    const response = await fetch(url, config);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API request failed:', error);
+                    throw error;
+                }
+            },
+            
+            // Company API
+            async getCompany() {
+                return this.request('/company');
+            },
+            
+            // Sections API
+            async getSections() {
+                return this.request('/sections');
+            },
+            
+            // Categories API
+            async getCategories() {
+                return this.request('/categories');
+            },
+            
+            // Products API
+            async getProducts() {
+                return this.request('/products');
+            },
+            
+            // Services API
+            async getServices() {
+                return this.request('/services');
+            },
+            
+            // Login API
+            async login(username, password) {
+                return this.request('/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+            }
+        };
+
+        // Function to update company information from backend
+        async function updateCompanyInfo() {
+            try {
+                const company = await ApiService.getCompany();
+                
+                if (company) {
+                    // Get current language
+                    const currentLang = document.documentElement.lang || localStorage.getItem('language') || 'en';
+                    
+                    // Update company name in logo
+                    const companyNameElement = document.querySelector('.company-name');
+                    if (companyNameElement) {
+                        if (currentLang === 'ar') {
+                            companyNameElement.textContent = company.name_ar || company.name_en || 'Bayaddrr';
+                        } else {
+                            companyNameElement.textContent = company.name_en || company.name_ar || 'Bayaddrr';
+                        }
+                    }
+                    
+                    // Update about us paragraphs
+                    const aboutParagraph1 = document.querySelector('.about-paragraph-1');
+                    const aboutParagraph2 = document.querySelector('.about-paragraph-2');
+                    
+                    if (aboutParagraph1) {
+                        if (currentLang === 'ar') {
+                            aboutParagraph1.textContent = company.about_paragraph1_ar || company.about_paragraph1_en || '';
+                        } else {
+                            aboutParagraph1.textContent = company.about_paragraph1_en || company.about_paragraph1_ar || '';
+                        }
+                    }
+                    
+                    if (aboutParagraph2) {
+                        if (currentLang === 'ar') {
+                            aboutParagraph2.textContent = company.about_paragraph2_ar || company.about_paragraph2_en || '';
+                        } else {
+                            aboutParagraph2.textContent = company.about_paragraph2_en || company.about_paragraph2_ar || '';
+                        }
+                    }
+                    
+                    // Update contact information
+                    const addressElement = document.querySelector('[data-i18n="contact.address"]');
+                    const phoneElement = document.querySelector('a[href^="tel:"]');
+                    const emailElement = document.querySelector('a[href^="mailto:"]');
+                    
+                    if (addressElement) {
+                        if (currentLang === 'ar') {
+                            addressElement.textContent = company.address_ar || company.address_en || 'Libya / Tripoli / Alnoufliyen';
+                        } else {
+                            addressElement.textContent = company.address_en || company.address_ar || 'Libya / Tripoli / Alnoufliyen';
+                        }
+                    }
+                    
+                    if (phoneElement) {
+                        phoneElement.textContent = company.phone || '+218 91-0029409';
+                        phoneElement.href = `tel:${company.phone || '+218910029409'}`;
+                    }
+                    
+                    if (emailElement) {
+                        emailElement.textContent = company.email || 'info@bayadder.com';
+                        emailElement.href = `mailto:${company.email || 'info@bayadder.com'}`;
+                    }
+                    
+                    // Update footer contact info
+                    const footerAddress = document.querySelector('footer li:first-child');
+                    const footerPhone = document.querySelector('footer li:nth-child(2) a');
+                    const footerEmail = document.querySelector('footer li:nth-child(3) a');
+                    
+                    if (footerAddress) {
+                        if (currentLang === 'ar') {
+                            footerAddress.textContent = company.address_ar || company.address_en || 'Libya / Tripoli / Alnoufliyen';
+                        } else {
+                            footerAddress.textContent = company.address_en || company.address_ar || 'Libya / Tripoli / Alnoufliyen';
+                        }
+                    }
+                    
+                    if (footerPhone) {
+                        footerPhone.textContent = company.phone || '+218 91-0029409';
+                        footerPhone.href = `tel:${company.phone || '+218910029409'}`;
+                    }
+                    
+                    if (footerEmail) {
+                        footerEmail.textContent = company.email || 'info@bayadder.com';
+                        footerEmail.href = `mailto:${company.email || 'info@bayadder.com'}`;
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading company data:', error);
+            }
+        }
+
+        // Function to update products section from backend
+        async function updateProductsSection() {
+            try {
+                const container = document.getElementById('products-grid');
+                if (!container) return;
+                
+                // Show loading state
+                container.innerHTML = `
+                    <div class="text-center col-span-3 py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+                        <p class="text-text-light">Loading products...</p>
+                    </div>
+                `;
+                
+                // Fetch sections, categories, and products from the backend
+                const sections = await ApiService.getSections();
+                const categories = await ApiService.getCategories();
+                const products = await ApiService.getProducts();
+                
+                // Clear container
+                container.innerHTML = '';
+                
+                // Define which sections to hide (in this case, "nutrients")
+                const hiddenSections = [4];
+                
+                // Get current language more reliably
+                const currentLang = document.documentElement.lang || localStorage.getItem('language') || 'en';
+                
+                // Render each section as a card, except for hidden sections
+                sections.forEach(section => {
+                    // Skip sections that are in the hiddenSections array
+                    if (hiddenSections.includes(section.id)) {
+                        return; // Skip this section
+                    }
+                    
+                    const link = document.createElement('a');
+                    link.href = `products/${section.title}.html`;
+                    link.className = 'product-card group block rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md transition';
+                    
+                    // Get the first category's image for the section card
+                    const sectionCategories = categories.filter(cat => cat.section_id == section.id);
+                    const sectionImage = section.image || (sectionCategories.length > 0 ? sectionCategories[0].image : 'images/placeholder.png');
+                    
+                    // Get section title based on current language
+                    let sectionTitle, sectionDesc;
+                    
+                    if (currentLang === 'ar') {
+                        sectionTitle = section.title_ar || section.title_en || section.title;
+                        sectionDesc = section.description_ar || section.description_en || section.description;
+                    } else {
+                        sectionTitle = section.title_en || section.title_ar || section.title;
+                        sectionDesc = section.description_en || section.description_ar || section.description;
+                    }
+                    
+                    const imgWrap = document.createElement('div');
+                    imgWrap.className = 'overflow-hidden';
+                    const img = document.createElement('img');
+                    img.className = 'w-full h-64 object-cover transition-transform duration-300 group-hover:scale-105';
+                    img.src = sectionImage;
+                    img.alt = sectionTitle || '';
+                    imgWrap.appendChild(img);
+                    
+                    const body = document.createElement('div');
+                    body.className = 'p-6';
+                    const h3 = document.createElement('h3');
+                    h3.className = 'text-xl font-semibold text-text-dark mb-3';
+                    h3.textContent = sectionTitle;
+                    const p = document.createElement('p');
+                    p.className = 'text-text-light';
+                    p.textContent = sectionDesc;
+                    
+                    body.appendChild(h3);
+                    body.appendChild(p);
+                    
+                    link.appendChild(imgWrap);
+                    link.appendChild(body);
+                    container.appendChild(link);
+                });
+                
+                // If no sections, show placeholder
+                if (sections.filter(s => !hiddenSections.includes(s.id)).length === 0) {
+                    container.innerHTML = '<div class="text-center col-span-3 py-12 text-text-light">No product sections available.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading products:', error);
+                const container = document.getElementById('products-grid');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="text-center col-span-3 py-12 text-red-500">
+                            <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                            <p>Error loading products. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Function to update services section from backend
+        async function updateServicesSection() {
+            try {
+                const container = document.querySelector('#services .grid');
+                if (!container) return;
+                
+                // Show loading state
+                container.innerHTML = `
+                    <div class="text-center col-span-3 py-12">
+                        <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div>
+                        <p class="text-text-light">Loading services...</p>
+                    </div>
+                `;
+                
+                // Fetch services from the backend
+                const services = await ApiService.getServices();
+                
+                // Clear container
+                container.innerHTML = '';
+                
+                // Get current language
+                const currentLang = document.documentElement.lang || localStorage.getItem('language') || 'en';
+                
+                // Render each service
+                services.forEach(service => {
+                    const serviceCard = document.createElement('div');
+                    serviceCard.className = 'service-card group block rounded-xl overflow-hidden bg-white shadow-sm hover:shadow-md transition';
+                    
+                    // Get service details based on current language
+                    let serviceTitle, serviceDesc;
+                    
+                    if (currentLang === 'ar') {
+                        serviceTitle = service.title_ar || service.title_en || service.title;
+                        serviceDesc = service.description_ar || service.description_en || service.description;
+                    } else {
+                        serviceTitle = service.title_en || service.title_ar || service.title;
+                        serviceDesc = service.description_en || service.description_ar || service.description;
+                    }
+                    
+                    serviceCard.innerHTML = `
+                        <div class="overflow-hidden">
+                            <img src="${service.image || 'https://via.placeholder.com/400x300'}" alt="${serviceTitle}" class="w-full h-72 object-cover transition-transform duration-300 group-hover:scale-105" />
+                        </div>
+                        <div class="p-6">
+                            <h3 class="text-xl font-semibold text-text-dark mb-3">${serviceTitle}</h3>
+                            <p class="text-text-light">${serviceDesc}</p>
+                        </div>
+                    `;
+                    
+                    container.appendChild(serviceCard);
+                });
+                
+                // If no services, show placeholder
+                if (services.length === 0) {
+                    container.innerHTML = '<div class="text-center col-span-3 py-12 text-text-light">No services available.</div>';
+                }
+            } catch (error) {
+                console.error('Error loading services:', error);
+                const container = document.querySelector('#services .grid');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="text-center col-span-3 py-12 text-red-500">
+                            <i class="fas fa-exclamation-circle text-3xl mb-2"></i>
+                            <p>Error loading services. Please try again later.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set current year in footer
+            document.getElementById('year').textContent = new Date().getFullYear();
+            
+            // Update company information
+            updateCompanyInfo();
+            
+            // Update products section
+            updateProductsSection();
+            
+            // Update services section
+            updateServicesSection();
+            
+            // Expose function globally for other scripts
+            window.updateCompanyInfo = updateCompanyInfo;
+            window.updateProductsSection = updateProductsSection;
+            window.updateServicesSection = updateServicesSection;
+            
+            // Login functionality
+            const loginButton = document.getElementById('login-button');
+            const mobileLoginButton = document.getElementById('mobile-login-button');
+            const loginModal = document.getElementById('login-modal');
+            const closeModal = document.getElementById('close-modal');
+            const loginForm = document.getElementById('login-form');
+            const loginError = document.getElementById('login-error');
+            
+            // Show modal when login button is clicked
+            loginButton.addEventListener('click', () => {
+                loginModal.classList.remove('hidden');
+            });
+            
+            // Show modal when mobile login button is clicked
+            mobileLoginButton.addEventListener('click', () => {
+                loginModal.classList.remove('hidden');
+            });
+            
+            // Hide modal when close button is clicked
+            closeModal.addEventListener('click', () => {
+                loginModal.classList.add('hidden');
+                loginError.classList.add('hidden');
+            });
+            
+            // Hide modal when clicking outside the modal content
+            loginModal.addEventListener('click', (e) => {
+                if (e.target === loginModal) {
+                    loginModal.classList.add('hidden');
+                    loginError.classList.add('hidden');
+                }
+            });
+            
+            // Handle form submission
+            loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const username = document.getElementById('username').value;
+                const password = document.getElementById('password').value;
+                
+                try {
+                    const response = await ApiService.login(username, password);
+                    
+                    if (response.success) {
+                        // Set login flag in localStorage
+                        localStorage.setItem('isLoggedIn', 'true');
+                        // Redirect to admin.html
+                        window.location.href = 'admin.html';
+                    } else {
+                        // Show error message
+                        loginError.textContent = response.error || 'Login failed';
+                        loginError.classList.remove('hidden');
+                    }
+                } catch (error) {
+                    console.error('Login error:', error);
+                    loginError.textContent = 'An error occurred. Please try again.';
+                    loginError.classList.remove('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html>

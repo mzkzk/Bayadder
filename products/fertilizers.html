@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <!-- Meta Tags -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fertilizers & Nutrients - Bayaddrr</title>
+    <link rel="icon" type="image/jpg" href="../images/Logo_en.jpg" data-i18n-href="company.Products.favicon">
+
+    <!-- External Resources -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+    <link rel="stylesheet" href="../css/style.css">
+    <style>
+        :root {
+        --bg-color: rgba(174, 243, 162, 0.918);
+        }
+        body {
+        background-color: var(--bg-color);
+        color: var(--text-dark);
+        }
+        .gradient-text {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .feature-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .gallery-item {
+            position: relative;
+            overflow: hidden;
+            border-radius: 1rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background: white;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+            height: 300px;
+        }
+        .gallery-item:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 12px 32px rgba(37,99,235,0.10);
+        }
+        .gallery-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: contain;
+            background: #f8fafc;
+            transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .gallery-item:hover img {
+            transform: scale(1.08);
+        }
+        .gallery-content {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 1.25rem;
+            color: white;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.2) 100%);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+        .gallery-item:hover .gallery-content {
+            transform: translateY(0);
+        }
+        .gallery-content h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+        .gallery-content p {
+            font-size: 0.95rem;
+            color: #e0e7ef;
+        }
+        .hero-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%232563eb' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .category-tab {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            border-radius: 2rem;
+            padding: 0.75rem 1.5rem;
+            font-weight: 500;
+        }
+        .category-tab.active {
+            background: linear-gradient(45deg, #2563eb, #1d4ed8);
+            color: white;
+            box-shadow: 0 4px 15px rgba(37, 99, 235, 0.3);
+        }
+        .category-tab:not(.active):hover {
+            background: #f1f5f9;
+        }
+        .product-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            padding: 1.5rem;
+        }
+        .category-products {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .category-products.hidden {
+            display: none;
+        }
+        .section-loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px;
+        }
+    </style>
+</head>
+<body class="font-inter">
+    <!-- Language Switcher -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="language-switcher" class="bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md flex items-center gap-2 hover:bg-white transition-all duration-300 hover:scale-105">
+            <span class="current-lang">EN</span>
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+        </button>
+        <div id="language-dropdown" class="hidden absolute right-0 mt-2 bg-white rounded-lg shadow-lg py-2 w-24 transform transition-all duration-300">
+            <button class="lang-option w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors" data-lang="en">English</button>
+            <button class="lang-option w-full text-left px-4 py-2 hover:bg-gray-100 transition-colors" data-lang="ar">العربية</button>
+        </div>
+    </div>
+
+    <!-- Header & Navigation -->
+    <header id="navbar" class="fixed top-0 left-0 w-full z-40 transition-all duration-300">
+        <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="../index.html" class="text-2xl font-bold text-primary flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <img src="../images/Logo_en.jpg" alt="Bayaddrr Logo" class="w-10 h-10 object-contain" data-i18n-src="company.Products.logo" data-i18n-alt="company.name" />
+                <span class="company-name" data-i18n="fertilizers.SuperTitle">Bayaddrr - Fertilizers</span>
+            </a>
+
+            <!-- Desktop Navigation -->
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="../index.html#home" class="nav-link hover:text-primary transition-colors" data-i18n="nav.home">Home</a>
+                <a href="../index.html#about-us" class="nav-link hover:text-primary transition-colors" data-i18n="nav.about">About Us</a>
+                <a href="../index.html#products" class="nav-link hover:text-primary transition-colors" data-i18n="nav.products">Products</a>
+                <a href="../index.html#services" class="nav-link hover:text-primary transition-colors" data-i18n="nav.services">Services</a>
+                <a href="../index.html#contact-us" class="nav-link hover:text-primary transition-colors" data-i18n="nav.contact">Contact</a>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-button" class="md:hidden text-text-dark focus:outline-none hover:text-primary transition-colors" aria-label="Toggle Mobile Menu">
+                <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
+                </svg>
+                <svg id="close-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="hidden w-6 h-6">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white py-4 shadow-lg transform transition-all duration-300">
+            <div class="flex flex-col items-center gap-4">
+                <a href="../index.html#home" class="nav-link text-lg hover:text-primary transition-colors" data-i18n="nav.home">Home</a>
+                <a href="../index.html#about-us" class="nav-link text-lg hover:text-primary transition-colors" data-i18n="nav.about">About Us</a>
+                <a href="../index.html#products" class="nav-link text-lg hover:text-primary transition-colors" data-i18n="nav.products">Products</a>
+                <a href="../index.html#services" class="nav-link text-lg hover:text-primary transition-colors" data-i18n="nav.services">Services</a>
+                <a href="../index.html#contact-us" class="nav-link text-lg hover:text-primary transition-colors" data-i18n="nav.contact">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="pt-20">
+        <!-- Hero Section -->
+        <section class="relative py-32 bg-gray hero-pattern overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-b from-white/50 to-transparent"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="max-w-4xl mx-auto text-center" data-aos="fade-up" data-aos-duration="1000">
+                    <h1 class="text-5xl font-bold gradient-text mb-6" data-i18n="fertilizers.title">Fertilizers & Nutrients</h1>
+                    <p class="text-xl text-text-light leading-relaxed" data-i18n="fertilizers.subtitle">Natural nutrients and fertilizers for healthy soil and plants</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Section -->
+        <section class="py-20">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-center gradient-text mb-16" data-aos="fade-up" data-i18n="fertilizers.features.title">Key Features</h2>
+                <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                    <div class="feature-card bg-white rounded-xl p-6 shadow-sm" data-aos="fade-up" data-aos-delay="100">
+                        <div class="bg-primary/10 p-4 rounded-lg mb-4">
+                            <svg class="w-8 h-8 text-primary mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-center mb-2" data-i18n="fertilizers.features.1">100% Natural</h3>
+                    </div>
+                    <div class="feature-card bg-white rounded-xl p-6 shadow-sm" data-aos="fade-up" data-aos-delay="200">
+                        <div class="bg-primary/10 p-4 rounded-lg mb-4">
+                            <svg class="w-8 h-8 text-primary mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-center mb-2" data-i18n="fertilizers.features.2">Soil Enrichment</h3>
+                    </div>
+                    <div class="feature-card bg-white rounded-xl p-6 shadow-sm" data-aos="fade-up" data-aos-delay="300">
+                        <div class="bg-primary/10 p-4 rounded-lg mb-4">
+                            <svg class="w-8 h-8 text-primary mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-center mb-2" data-i18n="fertilizers.features.3">Sustainable</h3>
+                    </div>
+                    <div class="feature-card bg-white rounded-xl p-6 shadow-sm" data-aos="fade-up" data-aos-delay="400">
+                        <div class="bg-primary/10 p-4 rounded-lg mb-4">
+                            <svg class="w-8 h-8 text-primary mx-auto" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <h3 class="text-lg font-semibold text-center mb-2" data-i18n="fertilizers.features.4">Eco-Friendly</h3>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Fertilizers Section -->
+        <section class="py-20 bg-gray">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-center gradient-text mb-16" data-aos="fade-up" data-i18n="fertilizers.categories.title">Fertilizer Categories</h2>
+                
+                <!-- Category Tabs (rendered dynamically from stored data) -->
+                <div id="fertilizer-tabs" class="flex flex-wrap justify-center gap-4 mb-12" data-aos="fade-up"></div>
+
+                <!-- Products Grid (rendered dynamically from stored data) -->
+                <div id="fertilizer-products-grid" class="product-grid" data-aos="fade-up"></div>
+            </div>
+        </section>
+
+        <!-- Nutrients Section -->
+        <section class="py-20 bg-gray">
+            <div class="container mx-auto px-4">
+                <h2 class="text-4xl font-bold text-center gradient-text mb-16" data-aos="fade-up" data-i18n="nutrients.title">Nutrient Categories</h2>
+                
+                <!-- Category Tabs (rendered dynamically from stored data) -->
+                <div id="nutrient-tabs" class="flex flex-wrap justify-center gap-4 mb-12" data-aos="fade-up"></div>
+
+                <!-- Products Grid (rendered dynamically from stored data) -->
+                <div id="nutrient-products-grid" class="product-grid" data-aos="fade-up"></div>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section class="py-20 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gray hero-pattern opacity-50"></div>
+            <div class="container mx-auto px-4 relative z-10">
+                <div class="max-w-2xl mx-auto text-center" data-aos="fade-up">
+                    <h2 class="text-4xl font-bold gradient-text mb-6" data-i18n="fertilizers.contact.title">Need Help Choosing?</h2>
+                    <p class="text-text-light mb-8 text-lg" data-i18n="fertilizers.contact.description">Our experts are here to help you select the right fertilizer for your crops.</p>
+                    <a href="../index.html#contact-us" class="primary-button inline-block transform hover:scale-105 transition-transform duration-300" data-i18n="fertilizers.contact.cta">Contact Us</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ==========================================================================
+         Footer
+         ========================================================================== -->
+         <footer class="bg-dark py-12">
+            <div class="container mx-auto px-4">
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div>
+                        <h4 class="text-xl font-semibold text-white mb-4">Bayaddrr</h4>
+                        <p class="text-white/70" data-i18n="footer.description">Leading the way in sustainable agriculture with innovative solutions for modern farming.</p>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-white mb-4" data-i18n="footer.quickLinks">Quick Links</h4>
+                        <ul class="space-y-2">
+                            <li><a href="#home" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.home">Home</a></li>
+                            <li><a href="#about-us" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.about">About Us</a></li>
+                            <li><a href="#products" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.products">Products</a></li>
+                            <li><a href="#services" class="text-white/70 hover:text-white transition-colors" data-i18n="nav.services">Services</a></li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xl font-semibold text-white mb-4" data-i18n="footer.contactInfo">Contact Info</h4>
+                        <ul class="space-y-2">
+                            <li class="text-white/70" data-i18n="contact.address">Libya / Tripoli / Alnoufliyen</li>
+                            <li><a href="tel:+218910029409" class="text-white/70 hover:text-white transition-colors">+218 91-0029409</a></li>
+                            <li><a href="mailto:info@albayadder.com" class="text-white/70 hover:text-white transition-colors">info@bayadder.com</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="border-t border-white/10 mt-12 pt-8 text-center text-white/70">
+                    &copy; <span id="year"></span> Bayaddrr. <span data-i18n="footer.rights">All rights reserved.</span>
+                </div>
+            </div>
+        </footer>
+    
+
+    <!-- Scroll to Top Button -->
+    <button id="scrollToTop" class="fixed bottom-8 right-8 bg-primary text-white p-3 rounded-full shadow-lg hover:bg-primary/90 transition-all duration-300 opacity-0 invisible hover:scale-110">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 15.75l7.5 7.5 7.5 7.5" />
+        </svg>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script src="../scripts/translations.js"></script>
+    <script src="../scripts/script.js"></script>
+    <script>
+        // API Service for database operations
+        const ApiService = {
+            // Base URL for API
+            baseUrl: 'https://admin.bayadder.com/api',
+            
+            // Generic request method
+            async request(endpoint, options = {}) {
+                const url = `${this.baseUrl}${endpoint}`;
+                const defaultOptions = {
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                };
+                
+                const config = { ...defaultOptions, ...options };
+                
+                try {
+                    const response = await fetch(url, config);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return await response.json();
+                } catch (error) {
+                    console.error('API request failed:', error);
+                    throw error;
+                }
+            },
+            
+            // Sections API
+            async getSections() {
+                return this.request('/sections');
+            },
+            
+            async getSection(id) {
+                if (!id) {
+                    throw new Error('Section ID is required');
+                }
+                return this.request(`/sections/${id}`);
+            },
+            
+            // Categories API
+            async getCategories() {
+                return this.request('/categories');
+            },
+            
+            async getCategory(id) {
+                if (!id) {
+                    throw new Error('Category ID is required');
+                }
+                return this.request(`/categories/${id}`);
+            },
+            
+            // Products API
+            async getProducts() {
+                return this.request('/products');
+            },
+            
+            async getProduct(id) {
+                if (!id) {
+                    throw new Error('Product ID is required');
+                }
+                return this.request(`/products/${id}`);
+            }
+        };
+
+        (function(){
+            // Helper function to normalize image paths
+            function normalizeImg(src){
+                if(!src) return '../images/placeholder.png';
+                if(src.startsWith('http') || src.startsWith('../') || src.startsWith('./') || src.startsWith('/')) return src;
+                return '../' + src;
+            }
+            
+            // Helper function to get localized text
+            function getLocalizedValue(obj, key) {
+                const currentLang = localStorage.getItem('language') || 'en';
+                if (currentLang === 'ar' && obj[`${key}_ar`]) {
+                    return obj[`${key}_ar`];
+                }
+                return obj[key] || '';
+            }
+            
+            // Function to render a section with its categories and products
+            async function renderSection(sectionId, tabsContainerId, gridContainerId) {
+                try {
+                    const tabs = document.getElementById(tabsContainerId);
+                    const grid = document.getElementById(gridContainerId);
+                    
+                    if (!tabs || !grid) {
+                        console.error(`Elements not found: #${tabsContainerId} or #${gridContainerId}`);
+                        return;
+                    }
+                    
+                    // Show loading state
+                    grid.innerHTML = '<div class="section-loading"><div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary mb-4"></div><p class="text-text-light">Loading products...</p></div>';
+                    
+                    console.log(`Loading section with ID: ${sectionId}`);
+                    
+                    // Try to get the section by ID directly
+                    let section;
+                    try {
+                        section = await ApiService.getSection(sectionId);
+                        console.log('Section found by ID:', section);
+                    } catch (error) {
+                        console.log(`Section with ID "${sectionId}" not found:`, error.message);
+                        
+                        // If section not found by ID, get all sections and find by ID
+                        try {
+                            const allSections = await ApiService.getSections();
+                            console.log('All sections:', allSections);
+                            
+                            section = allSections.find(s => s.id === sectionId);
+                            
+                            if (section) {
+                                console.log('Section found in all sections:', section);
+                            } else {
+                                console.error(`Section with ID "${sectionId}" not found in all sections`);
+                                grid.innerHTML = '<div class="text-center col-span-3 py-12 text-text-light">Section not found</div>';
+                                return;
+                            }
+                        } catch (allSectionsError) {
+                            console.error('Error fetching all sections:', allSectionsError);
+                            grid.innerHTML = '<div class="text-center col-span-3 py-12 text-red-500">Error loading section data</div>';
+                            return;
+                        }
+                    }
+                    
+                    // Update section title dynamically
+                    const sectionTitleElement = grid.closest('section').querySelector('h2');
+                    if (sectionTitleElement) {
+                        sectionTitleElement.textContent = getLocalizedValue(section, 'title');
+                    }
+                    
+                    // Fetch categories for this section
+                    const categories = await ApiService.getCategories();
+                    const sectionCategories = categories.filter(cat => cat.section_id == section.id);
+                    
+                    console.log(`Found ${sectionCategories.length} categories for section ${sectionId}`);
+                    
+                    // Fetch products for these categories
+                    const products = await ApiService.getProducts();
+                    
+                    tabs.innerHTML = '';
+                    grid.innerHTML = '';
+                    
+                    if (sectionCategories.length === 0) {
+                        grid.innerHTML = '<div class="text-center col-span-3 py-12 text-text-light">No categories/products configured.</div>';
+                        return;
+                    }
+                    
+                    // Create a container for each category's products
+                    sectionCategories.forEach((cat, idx) => {
+                        console.log(`Processing category: ${cat.id}, ${getLocalizedValue(cat, 'title')}`);
+                        
+                        // Create category tab
+                        const btn = document.createElement('button');
+                        btn.className = 'category-tab px-6 py-3 rounded-full bg-white text-primary hover:bg-primary/10';
+                        if (idx === 0) btn.classList.add('active', 'bg-primary', 'text-white');
+                        btn.dataset.category = cat.id;
+                        btn.textContent = getLocalizedValue(cat, 'title') || cat.id;
+                        tabs.appendChild(btn);
+
+                        // Create category products container
+                        const catDiv = document.createElement('div');
+                        catDiv.className = 'category-products';
+                        if (idx !== 0) catDiv.classList.add('hidden');
+                        catDiv.dataset.category = cat.id;
+
+                        // Get products for this category
+                        const categoryProducts = products.filter(p => p.category_id == cat.id);
+                        
+                        console.log(`Found ${categoryProducts.length} products for category ${cat.id}`);
+                        
+                        if (categoryProducts.length === 0) {
+                            catDiv.innerHTML = '<div class="text-center col-span-3 py-12 text-text-light">No products in this category.</div>';
+                        } else {
+                            categoryProducts.forEach(p => {
+                                console.log(`Processing product: ${p.id}, ${getLocalizedValue(p, 'title')}`);
+                                
+                                const item = document.createElement('div');
+                                item.className = 'gallery-item';
+                                const imgSrc = normalizeImg(p.image);
+                                const pTitle = getLocalizedValue(p, 'title');
+                                item.innerHTML = `
+                                    <img src="${imgSrc}" alt="${pTitle}" class="w-full h-64 object-cover" />
+                                    <div class="gallery-content">
+                                        <h3 class="text-xl font-semibold mb-2">${pTitle}</h3>
+                                    <p>${getLocalizedValue(p, 'description') || ''}</p>
+                                    </div>
+                                `;
+                                catDiv.appendChild(item);
+                            });
+                        }
+                        
+                        grid.appendChild(catDiv);
+                    });
+
+                    // Bind tabs functionality
+                    tabs.querySelectorAll('button').forEach(button => {
+                        button.addEventListener('click', () => {
+                            tabs.querySelectorAll('button').forEach(t => { 
+                                t.classList.remove('active', 'bg-primary', 'text-white'); 
+                                t.classList.add('bg-white', 'text-primary'); 
+                            });
+                            button.classList.add('active', 'bg-primary', 'text-white'); 
+                            button.classList.remove('bg-white', 'text-primary');
+                            
+                            const cid = button.dataset.category;
+                            document.querySelectorAll(`#${gridContainerId} .category-products`).forEach(p => p.classList.add('hidden'));
+                            document.querySelectorAll(`#${gridContainerId} .category-products[data-category="${cid}"]`).forEach(p => p.classList.remove('hidden'));
+                        });
+                    });
+                    
+                } catch (error) {
+                    console.error('Error rendering section:', error);
+                    const grid = document.getElementById(gridContainerId);
+                    if (grid) {
+                        grid.innerHTML = '<div class="text-center col-span-3 py-12 text-red-500"><i class="fas fa-exclamation-circle text-3xl mb-2"></i><p>Error loading products. Please try again later.</p></div>';
+                    }
+                }
+            }
+            
+            // Initialize the page when DOM is loaded
+            document.addEventListener('DOMContentLoaded', async function() { 
+                try {
+                    // Get all sections to check their IDs
+                    const allSections = await ApiService.getSections();
+                    console.log('Available section IDs:', allSections.map(s => ({ id: s.id, title: s.title_en })));
+                    
+                    // Render fertilizers section - replace '1' with the actual ID of your fertilizers section
+                    await renderSection('1', 'fertilizer-tabs', 'fertilizer-products-grid');
+                    
+                    // Render nutrients section - replace '2' with the actual ID of your nutrients section
+                    await renderSection('2', 'nutrient-tabs', 'nutrient-products-grid');
+                } catch (error) {
+                    console.error('Error initializing page:', error);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
